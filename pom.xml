@@ -28,7 +28,7 @@
         <aspectj.version>1.9.22</aspectj.version>
         <junit.version>5.11.0</junit.version>
         <mockito.version>5.11.0</mockito.version>
-        <lombok.version>1.18.34</lombok.version>
+        <lombok.version>1.18.48</lombok.version>
 
         <!-- 本机 8080 被常驻服务占用；演示统一 18080 -->
         <cargo.servlet.port>18080</cargo.servlet.port>
@@ -192,6 +192,7 @@
             <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
+
 
         <!-- 测试 -->
         <dependency>
