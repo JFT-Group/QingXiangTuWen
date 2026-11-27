@@ -5,8 +5,8 @@
 | 成员 | 成员 C |
 | 负责模块 | 互动、关注与分发 |
 | 分支 | `feat/c-login` |
-| 文档版本 | v0.1（P0 准备与契约） |
-| 最后更新 | 2026-11-27 |
+| 文档版本 | v0.2（P1 社交库表与设计图） |
+| 最后更新 | 2026-11-28 |
 
 > P0 只完成评分点拆解、契约确认、基线记录与文档骨架；业务代码、SQL 从 P1 开始。
 > 全阶段 AI 交互与过程记录统一写在 [成员C-AI记录.md](成员C-AI记录.md)，不再拆多个文档。
@@ -58,30 +58,6 @@
 - 不直接写 `notification` 表，不直接改 `article.status`；通知走 `NotificationService`，计数只改 C 负责的计数列。
 - 评论按 M1 约定“先发后审”：敏感词拦截 + 事后治理。
 
-### 2.4 评分点覆盖（P0 核心产出）
-
-| 评分点 | 分值 | C 的角色 | C 要提供的证据 | 阶段 |
-|---|---|---|---|---|
-| 需求分析文档 | 1 | 协作 | 本文件第 2 章用例、边界、验收标准，交 A 汇总 | P0 |
-| 数据库架构设计 | 1.5 | 协作 | 5 张社交表主键 / 外键 / 唯一键 / 索引 / 约束；计数列设计 | P1 |
-| 设计图绘制 | 1 | 协作 | 社交 ER 片段；点赞 / 评论 / 关注 / 关注流流程图 | P1 |
-| 工程结构 | 0.5 | 主责自身 | controller / service / mapper / entity / dto / vo 分层 | P2–P5 |
-| 用户权限管理 | 2 | 协作 | C 接口登录校验；`comment:manage` AOP；401 / 403 用例 | P2 / P3 |
-| 内容分类管理 | 1.5 | 非主责 | 提供联调数据；验证互动不破坏分类筛选 | P4 / P5 |
-| 文章内容管理 | 1.5 | 协作 | 详情互动、计数回写、关注流、减少推荐过滤 | P2 / P4 |
-| 系统基础运维 | 1 | 主责自身 | 评论治理日志、统一异常、参数校验、CSRF / XSS | P3 |
-| 高级数据处理 | 1 | 主责自身 | 分页、多条件筛选、逻辑删除、自动填充 | P2 / P3 |
-| MP 高级特性 | 1 | 主责自身 | BaseMapper、XML 复杂查询、分页插件、MetaObjectHandler | P2 / P3 |
-| SQL 专项优化 | 1 | 主责自身 | 评论列表两次查询；粉丝 / 收藏 join；EXPLAIN 截图 | P3 / P4 |
-| RESTful 与联调 | 1 | 主责自身 | 18 个接口、统一 Result / 状态码、ApiFox 完整联调截图 | P2–P6 |
-| 编码规范 | 1 | 主责自身 | 命名、注释、代码评审记录 | P2–P6 |
-| 工程化质量 | 1 | 主责自身 | 分层清晰、职责单一、无重复代码 | P2–P5 |
-| 健壮稳定性 | 1 | 主责自身 | 幂等、并发、边界、异常测试 | P2–P4 |
-| AI 辅助·人脑主导 | 1 | 主责自身 | AI 记录、人工修改说明、验证结果 | 全程 |
-| 过程痕迹 | 1 | 主责自身 | AI 记录、截图、每阶段 commit | 全程 |
-| 结题报告 | 0.5 | 协作 | 模块功能详解、重难点、解决方案、AI 总结素材 | P6 |
-| 部署与交付物 | 0.5 | 协作 | SQL 脚本、接口文档、测试报告、可启动演示 | P1 / P6 |
-
 ## 3. 数据库设计
 
 ### 3.1 表清单
@@ -96,31 +72,39 @@
 | `article.*_count` | 点赞 / 收藏 / 评论计数 | C 写，B 只读 | `02_content.sql` 已有列 |
 | `sys_user.follower_count` / `following_count` | 粉丝 / 关注计数 | C 写，A 只读 | `01_core.sql` 已有列 |
 
-### 3.2 字段与约束（设计稿，P1 落 DDL）
+### 3.2 字段与约束（已落 DDL）
 
-| 表 | 关键字段 | 约束 |
+| 表 | 字段（类型 / 默认） | 约束 |
 |---|---|---|
-| `article_like` | `id, user_id, article_id, create_time` | `uk_like(user_id, article_id)`；FK → `sys_user` / `article` |
-| `article_favorite` | `id, user_id, article_id, create_time` | `uk_favorite(user_id, article_id)`；FK → `sys_user` / `article` |
-| `comment` | `id, article_id, user_id, parent_id, content, status, deleted, create_time, update_time` | `parent_id=0` 为一级；FK → `article` / `sys_user`；`status` 1 可见 / 0 隐藏 |
-| `user_follow` | `id, follower_id, followee_id, create_time` | `uk_follow(follower_id, followee_id)`；两个 FK → `sys_user` |
-| `reader_feedback` | `id, user_id, article_id, create_time` | `uk_user_article(user_id, article_id)`；FK → `sys_user` / `article` |
+| `article_like` | `id BIGINT PK AI`、`user_id BIGINT`、`article_id BIGINT`、`create_time DATETIME DEFAULT CURRENT_TIMESTAMP` | `uk_like(user_id, article_id)`；`idx_like_article(article_id)`；FK → `sys_user` / `article`，`RESTRICT` |
+| `article_favorite` | `id BIGINT PK AI`、`user_id BIGINT`、`article_id BIGINT`、`create_time DATETIME DEFAULT CURRENT_TIMESTAMP` | `uk_favorite(user_id, article_id)`；`idx_favorite_article`；`idx_favorite_user_time(user_id, create_time)`；FK → `sys_user` / `article` |
+| `comment` | `id BIGINT PK AI`、`article_id BIGINT`、`user_id BIGINT`、`parent_id BIGINT DEFAULT 0`、`content VARCHAR(1000)`、`status TINYINT DEFAULT 1`、`deleted TINYINT DEFAULT 0`、`create_time`、`update_time` | `parent_id=0` 为一级；FK → `article` / `sys_user`；`status` 1 可见 / 0 隐藏；业务限制 1–500 字 |
+| `user_follow` | `id BIGINT PK AI`、`follower_id BIGINT`、`followee_id BIGINT`、`create_time DATETIME DEFAULT CURRENT_TIMESTAMP` | `uk_follow(follower_id, followee_id)`；`idx_followee(followee_id)`；两个 FK → `sys_user` |
+| `reader_feedback` | `id BIGINT PK AI`、`user_id BIGINT`、`article_id BIGINT`、`create_time DATETIME DEFAULT CURRENT_TIMESTAMP` | `uk_user_article(user_id, article_id)`；`idx_feedback_article(article_id)`；FK → `sys_user` / `article` |
 
 ### 3.3 索引与外键
 
 | 名称 | 类型 | 字段 | 用途 |
 |---|---|---|---|
 | `uk_like` | UNIQUE | `article_like(user_id, article_id)` | 重复点赞幂等 |
-| `idx_like_article` | INDEX | `article_like(article_id)` | 按文章统计 / 删除 |
+| `idx_like_article` | INDEX | `article_like(article_id)` | 按文章统计 / FK |
 | `uk_favorite` | UNIQUE | `article_favorite(user_id, article_id)` | 重复收藏幂等 |
-| `idx_favorite_article` | INDEX | `article_favorite(article_id)` | 按文章统计 / 删除 |
-| `idx_comment_article` | INDEX | `comment(article_id, status, create_time)` | 一级评论分页 |
+| `idx_favorite_article` | INDEX | `article_favorite(article_id)` | 按文章统计 / FK |
+| `idx_favorite_user_time` | INDEX | `article_favorite(user_id, create_time)` | 我的收藏按时间倒序，避免 filesort |
+| `idx_comment_article` | INDEX | `comment(article_id, status, deleted, create_time)` | 一级评论分页；比规范多 `deleted`，贴合可见未删过滤 |
 | `idx_comment_parent` | INDEX | `comment(parent_id, create_time)` | 批量查回复 |
 | `idx_comment_user` | INDEX | `comment(user_id)` | 用户评论治理 |
-| `uk_follow` | UNIQUE | `user_follow(follower_id, followee_id)` | 重复关注幂等 |
+| `uk_follow` | UNIQUE | `user_follow(follower_id, followee_id)` | 重复关注幂等 / 关注列表 |
 | `idx_followee` | INDEX | `user_follow(followee_id)` | 粉丝列表 |
 | `uk_user_article` | UNIQUE | `reader_feedback(user_id, article_id)` | 减少推荐幂等 |
-| `fk_*` | FK | 各表 `user_id/article_id/follower_id/followee_id` | `ON DELETE RESTRICT` |
+| `idx_feedback_article` | INDEX | `reader_feedback(article_id)` | 文章删除约束 / 排查 |
+| `fk_like_user` / `fk_like_article` | FK | `article_like` | `ON DELETE RESTRICT` |
+| `fk_favorite_user` / `fk_favorite_article` | FK | `article_favorite` | `ON DELETE RESTRICT` |
+| `fk_comment_article` / `fk_comment_user` | FK | `comment` | `ON DELETE RESTRICT` |
+| `fk_follow_follower` / `fk_follow_followee` | FK | `user_follow` | `ON DELETE RESTRICT` |
+| `fk_feedback_user` / `fk_feedback_article` | FK | `reader_feedback` | `ON DELETE RESTRICT` |
+
+> `comment.parent_id` 不建自引用外键，避免删除链路与层级校验耦合；一层回复由 Service 校验。
 
 ### 3.4 状态与枚举
 
@@ -130,22 +114,17 @@
 | `comment.deleted` | 0 / 1 | 逻辑删除，显式过滤 |
 | 通知类型 | `LIKE` / `FAVORITE` / `COMMENT` / `REPLY` / `FOLLOW` | 与接口文档 1.5 一致 |
 
-### 3.5 E-R 片段
+### 3.5 设计图
 
-```mermaid
-erDiagram
-    SYS_USER ||--o{ ARTICLE_LIKE : "user_id"
-    ARTICLE ||--o{ ARTICLE_LIKE : "article_id"
-    SYS_USER ||--o{ ARTICLE_FAVORITE : "user_id"
-    ARTICLE ||--o{ ARTICLE_FAVORITE : "article_id"
-    SYS_USER ||--o{ COMMENT : "user_id"
-    ARTICLE ||--o{ COMMENT : "article_id"
-    COMMENT ||--o{ COMMENT : "parent_id"
-    SYS_USER ||--o{ USER_FOLLOW : "follower_id"
-    SYS_USER ||--o{ USER_FOLLOW : "followee_id"
-    SYS_USER ||--o{ READER_FEEDBACK : "user_id"
-    ARTICLE ||--o{ READER_FEEDBACK : "article_id"
-```
+> 图片统一放在 `docs/screenshots/c/`。
+
+#### 3.5.1 模块分层
+
+![模块分层图](screenshots/c/p1-arch-module.png)
+
+#### 3.5.2 社交 E-R
+
+![社交 E-R 图](screenshots/c/p1-er-social.png)
 
 ## 4. 接口设计
 
@@ -211,6 +190,22 @@ erDiagram
 - 关注：校验目标存在、非自己 → `INSERT IGNORE user_follow` → 双方计数 +1 → 通知被关注者。
 - 关注流：查当前用户关注 id 集合 → 交给 B 的已发布查询 → 分页返回。
 - 减少推荐：`INSERT IGNORE reader_feedback`；信息流查询排除当前用户的反馈文章。
+
+#### 5.2.1 点赞 / 收藏
+
+![点赞 / 收藏流程](screenshots/c/p1-flow-like.png)
+
+#### 5.2.2 评论 / 回复
+
+![评论 / 回复流程](screenshots/c/p1-flow-comment.png)
+
+#### 5.2.3 关注 / 取关
+
+![关注 / 取关流程](screenshots/c/p1-flow-follow.png)
+
+#### 5.2.4 关注流 / 减少推荐
+
+![关注流 / 减少推荐流程](screenshots/c/p1-flow-feed-feedback.png)
 
 ### 5.3 事务与并发
 
@@ -278,7 +273,7 @@ erDiagram
 ### 7.4 ApiFox 证据计划（P2 起执行）
 
 - 集合文件：`docs/apifox/qingxiang-api.postman_collection.json`。
-- 截图目录：`docs/screenshots/apifox/`，命名 `c-<模块>-<序号>-<场景>.png`。
+- 截图目录：`docs/screenshots/c/`，命名 `pX-api-<场景>.png`。
 - 必截场景：
   - 集合目录；每个接口 200 成功响应；
   - 连续两次点赞 / 收藏、连续两次取消（幂等计数对比）；
@@ -288,6 +283,36 @@ erDiagram
   - 评论治理隐藏 / 恢复后的计数与操作日志；
   - 通知列表出现点赞 / 收藏 / 评论 / 回复 / 关注记录。
 - 截图要求：能看清方法、URL、HTTP 状态码、请求体、响应体；不暴露 Cookie / CSRF / 真实密码。
+
+### 7.5 P1 数据库验证
+
+| 检查 | 结果 |
+|---|---|
+| 脚本执行 | `source sql/03_social.sql` 连续执行 2 次，均成功 |
+| 表 | 5 张全部存在，均为 InnoDB / `utf8mb4_general_ci` |
+| 外键 | 10 个 FK，均为 `ON DELETE RESTRICT` |
+| 索引 | 4 个唯一键 + 7 个普通索引（见 3.3） |
+| 全量回归 | P1 未改 Java；`mvn -B clean test` 仍 79 用例全绿 |
+
+关键查询 `EXPLAIN`：
+
+| 查询 | 命中索引 | Extra |
+|---|---|---|
+| 一级评论分页 | `idx_comment_article` | `Using where; Backward index scan` |
+| 批量查回复 | `idx_comment_parent` | `Using index condition; Using where; Using filesort` |
+| 粉丝列表 | `idx_followee` | `Using filesort`（按 `create_time` 排序，M1 数据量小可接受） |
+| 我的收藏 | `idx_favorite_user_time` | `Backward index scan` |
+| 点赞存在性 | `uk_like` | 空表 EXPLAIN 为 const / no matching row；唯一键已存在 |
+
+> 回复与粉丝列表的 `filesort` 来自 `ORDER BY create_time` + `IN` / 单列索引；M1 数据量小可接受，P4 如需要再补时间索引。
+
+### 7.6 图片与截图规范
+
+- 成员 C 的所有设计图、页面截图、SQL 截图、测试截图统一放 `docs/screenshots/c/`。
+- 命名：`pX-<类型>-<场景>.png`；类型用 `arch` / `er` / `flow` / `sql` / `api` / `page` / `test`，全小写、短横线、无中文和空格。
+- P1 已有：`p1-arch-module.png`、`p1-er-social.png`、`p1-flow-like.png`、`p1-flow-comment.png`、`p1-flow-follow.png`、`p1-flow-feed-feedback.png`、`p1-sql-tables.png`。
+- P1 的 SQL 只保留 `p1-sql-tables.png` 一张作为建表完成证据；表结构、索引、外键、EXPLAIN 已在 7.5 以文字记录，不再要求 13 张 SQL 截图。
+- P2 起 ApiFox 示例：`p2-api-like-200.png`、`p2-api-like-idempotent.png`；页面示例：`p5-page-following-1440.png`。
 
 ## 8. 联调与契约
 
@@ -324,7 +349,8 @@ erDiagram
 
 | 日期 | 增量 | 表 / 接口 / 页面 | 测试 | Commit |
 |---|---|---|---|---|
-| 2026-11-27 | P0：评分点拆解、契约确认、文档骨架 | 无代码 / SQL；仅文档 | 基线 79 用例全绿 | 由成员 C 提交后补录 |
+| 2026-11-27 | P0：需求用例、契约确认、文档骨架 | 无代码 / SQL；仅文档 | 基线 79 用例全绿 | `7941a49`（pom 单独提交 `0320869`） |
+| 2026-11-28 | P1：社交库表与设计图 | 5 张表；ER + 分层 + 4 张流程图 | 脚本执行 2 次 + EXPLAIN + 79 用例回归 | 待提交 |
 
 ## 11. 自评与答辩
 
@@ -353,12 +379,13 @@ erDiagram
 
 ## 12. 附录
 
-- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`。
+- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`。
 - 环境：Apache Maven 3.9.6；JDK 17.0.18；MySQL 9.3.0；Tomcat 9 + cargo，`http://127.0.0.1:18080/qingxiang/`。
 - 数据库：`qingxiang` 现有 4 个用户、8 篇文章；已发布文章 id `4/3/2`，可用于互动测试。
 - 演示账号：`reviewer / creator / reader`，密码均为 `123456`。
 - `pom.xml` 本地改动：`lombok.version` 1.18.34 → 1.18.48，另增加 1 行空行（共 2 插入 1 删除）；不属于 C 业务代码，提交时单独说明。
-- SQL：`sql/03_social.sql`（P1 创建）。
+- SQL：`sql/03_social.sql`（P1 已创建并执行；P1 证据见 7.5）。
+- README：SQL 执行顺序已加入 `03_social.sql`，合并前请 A review。
 - 接口文档：`docs/接口文档.md` 第 10–13 章。
-- 截图：`docs/screenshots/apifox/`、`docs/screenshots/sql/`、`docs/screenshots/interaction/`、`docs/screenshots/follow/`（P2 起）。
+- 截图：`docs/screenshots/c/`（P1 设计图与 SQL 表清单；P2 起 ApiFox 与页面截图）。
 - AI 记录：`docs/成员C-AI记录.md`。
