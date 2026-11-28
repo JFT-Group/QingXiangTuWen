@@ -18,8 +18,8 @@
 | P1 | 5 张社交表、E-R 图、流程图 | 已完成 | `1aecdab` |
 | P2 | 点赞 / 收藏闭环 | 已完成（通知 API 待 A） | `4c14271` |
 | P3 | 评论 / 回复 / 评论治理 | 已完成 | `4aa3eca` |
-| P4 | 关注 / 粉丝 / 关注流 / 减少推荐 | 已完成，待提交 | — |
-| P5 | 页面与联调 | 待开始 | — |
+| P4 | 关注 / 粉丝 / 关注流 / 减少推荐 | 已完成 | `e41d492` |
+| P5 | 页面与联调 | 代码完成，待三档截图 | — |
 | P6 | 全量测试、ApiFox、答辩材料 | 待开始 | — |
 
 ---
@@ -327,12 +327,84 @@
 
 ### 7.7 下一步
 
-- 用户提交 P4，把 hash 发我补进文档。
-- 然后进入 P5：详情互动区、作者主页、关注流、我的收藏、评论治理页面。
+- P4 已提交 `e41d492`。
+- 进入 P5：详情互动区、作者主页、关注流、我的收藏、评论治理页面。
 
-## 8. P5：页面与联调（待开始）
-![img.png](screenshots/c/img.png)
-> 重点：详情互动区、作者主页、关注流、我的收藏、评论治理页；三档截图。
+## 8. P5：页面与联调
+
+### 8.1 我让 AI 做什么
+
+- 新增关注流、作者主页、我的收藏、评论治理四个页面。
+- 详情页 / 发现弹层接入点赞、收藏、关注、评论、减少推荐。
+- 复用现有外壳、卡片、设计令牌；新增 `social.css`。
+- 公共导航加入关注、收藏入口；只做 B 页面最小 hook。
+
+### 8.2 AI 给了什么
+
+- 页面控制器：`FollowingPageController`、`UserProfilePageController`、`FavoritesPageController`、`AdminCommentPageController`。
+- JSP：`following.jsp`、`user-profile.jsp`、`favorites.jsp`、`admin-comments.jsp`、`common/s-card.jspf`。
+- 样式：`static/css/social.css`。
+- 脚本：`interaction.js`、`follow.js`、`favorites.js`、`social-admin.js`。
+- B hook：`article-detail.jsp`、`discover.jsp`、`feed.js`、`b-topbar.jspf`、`b-sidebar.jspf`、`b-mobile-nav.jspf`。
+
+### 8.3 关键实现
+
+- 详情页与弹层共用 `interaction.js`；弹层由 `feed.js` 填充后派发 `qx:detail`。
+- 评论列表、回复、删除、计数刷新在同一套逻辑里。
+- 作者主页作品/粉丝/关注 Tab；粉丝/关注列表懒加载。
+- 收藏页取消收藏后移除卡片；评论治理页筛选、隐藏、恢复、删除。
+- 三档响应式：1440 / 768 / 390。
+
+### 8.4 怎么验证
+
+- `mvn -B clean test`：25 个测试类、141 个用例全绿（新增 `NotificationServiceTest` 9 个）。
+- 成员 C 已在浏览器实际走查前端页面，确认无问题；P5 不再单独截图。
+
+### 8.5 P5 前端走查（替代截图）
+
+| 走查项 | 结果 |
+|---|---|
+| 详情页 / 发现弹层互动 | 正常 |
+| 作者主页作品 / 粉丝 / 关注 Tab | 正常 |
+| 粉丝/关注列表：头像、`@username · ID`、点击进主页 | 正常 |
+| 我的收藏、关注流、评论治理 | 正常 |
+| `/me` 三个统计数字可点击 | 正常 |
+| 通知列表、单条已读、全部已读 | 正常 |
+
+### 8.6 下一步
+
+- 提交 P5 与通知代改两个 commit，推到 `feat/c-login`。
+- 把两个 hash 发我补进文档，再进入 P6 收口。
+
+### 8.7 P5 走查修正与通知代改
+
+**我提出的问题**
+
+- `/me` 三个统计数字只是静态展示：粉丝、关注、未读通知点进去都没有内容。
+
+**确认的决策**
+
+- 粉丝 / 关注复用作者主页 Tab，不新增重复页面；作者主页支持 `?tab=followers|following` 直达。
+- 列表每行显示头像、昵称、`@username · ID`，整行可点进 `/users/{id}`。
+- `me.jsp` 属于 A，C 只把三个 `.stat` 改成链接，提交说明请 A review。
+- 通知读取归 A；A 不方便时 C 代改，但必须单独 commit，说明“C 代改，A review”。
+
+**AI 给了什么**
+
+- 作者主页 `tab` 参数与 `follow.js` 初始化；`UserSummaryVO` / XML 增加 `username`。
+- 通知读取：`NotificationVO`、Mapper XML、Service 列表/未读数/已读、4 个 API、`/notifications` 页面与 `notifications.js`。
+- 通知跳转：文章 → 文章页；评论 / 回复 → 所属文章；关注 → 触发人主页。
+- `NotificationServiceTest` 9 个用例覆盖跳转、类型筛选、未读、已读 404 边界。
+
+**怎么验证**
+
+- `mvn -B clean test`：25 个测试类、141 个用例全绿。
+- 用户重启后走查：`/me` 三个数字均可点；粉丝/关注列表可见头像、`@username · ID`；未读通知页可看列表并全部已读。
+
+**提交边界**
+
+- P5 修正随 `feat(c)` 提交；`me.jsp` 在说明里请 A review。
+- 通知读取单独提交：`feat(a): 补通知读取接口与未读页面（C 代改，A review）`。
 
 ## 9. P6：测试与答辩（待开始）
 

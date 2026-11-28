@@ -4,6 +4,10 @@
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-home"/></svg>
             发现
         </a>
+        <a class="${active == 'following' ? 'is-active' : ''}" href="${ctx}/following">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-user"/></svg>
+            关注
+        </a>
         <c:choose>
             <c:when test="${loginUser.hasPermission('article:create')}">
                 <a class="publish" href="${ctx}/creator/articles/new" aria-label="发布图文">

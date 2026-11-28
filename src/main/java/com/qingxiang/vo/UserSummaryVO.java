@@ -11,6 +11,9 @@ public class UserSummaryVO {
     /** 用户 id */
     private Long id;
 
+    /** 登录名，列表用于区分同名用户 */
+    private String username;
+
     /** 昵称 */
     private String nickname;
 

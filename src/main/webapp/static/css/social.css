@@ -1,0 +1,659 @@
+/* 成员 C 社交页面：关注流、作者主页、收藏、评论治理 */
+.s-page-sub {
+    margin: -6px 0 18px;
+    color: #999;
+    font-size: 13px;
+}
+
+.s-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 280px;
+    color: #999;
+    text-align: center;
+}
+
+.s-empty .icon {
+    width: 42px;
+    height: 42px;
+    color: #ddd;
+}
+
+.s-empty h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+.s-empty p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.s-card {
+    position: relative;
+}
+
+.s-card-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+
+.s-card:hover .s-card-remove,
+.s-card-remove:focus-visible {
+    opacity: 1;
+}
+
+.s-profile {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 26px 4px 20px;
+}
+
+.s-profile-avatar {
+    flex: 0 0 80px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #ff2442;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.s-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.s-profile-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.s-profile-main h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+}
+
+.s-profile-bio {
+    margin: 0 0 14px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.s-profile-stats {
+    display: flex;
+    gap: 26px;
+}
+
+.s-profile-stats button {
+    border: 0;
+    background: none;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    color: #333;
+}
+
+.s-profile-stats strong {
+    display: block;
+    font-size: 17px;
+    line-height: 1.2;
+}
+
+.s-profile-stats span {
+    color: #999;
+    font-size: 12px;
+}
+
+.s-follow-btn {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 20px;
+    border: 1px solid #ff2442;
+    border-radius: 18px;
+    background: #fff;
+    color: #ff2442;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.s-follow-btn.is-followed {
+    border-color: #e5e5e5;
+    background: #f7f7f7;
+    color: #999;
+}
+
+.s-tabs {
+    display: flex;
+    gap: 28px;
+    border-bottom: 1px solid #f2f2f2;
+    margin-bottom: 18px;
+}
+
+.s-tabs button {
+    position: relative;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: #999;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.s-tabs button.is-active {
+    color: #333;
+    font-weight: 500;
+}
+
+.s-tabs button.is-active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 24px;
+    height: 2px;
+    margin-left: -12px;
+    background: #ff2442;
+    border-radius: 1px;
+}
+
+.s-user-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.s-user-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid #f7f7f7;
+}
+
+.s-user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #ff2442;
+    color: #fff;
+    font-size: 15px;
+    flex: 0 0 40px;
+}
+
+.s-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.s-user-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.s-user-name {
+    display: block;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.s-user-meta {
+    display: block;
+    color: #bbb;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.s-user-bio {
+    display: block;
+    color: #999;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.s-filter {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.s-filter input,
+.s-filter select {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #eee;
+    border-radius: 18px;
+    background: #fafafa;
+    color: #333;
+    font-size: 13px;
+    outline: none;
+}
+
+.s-filter input:focus,
+.s-filter select:focus {
+    border-color: #ff2442;
+    background: #fff;
+}
+
+.s-filter input[name="keyword"] {
+    flex: 1;
+    min-width: 180px;
+}
+
+.s-admin-row {
+    padding: 16px 4px;
+    border-bottom: 1px solid #f2f2f2;
+}
+
+.s-admin-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.s-admin-head .muted {
+    color: #999;
+    font-size: 12px;
+}
+
+.s-admin-content {
+    margin: 10px 0 8px;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.s-admin-meta {
+    color: #999;
+    font-size: 12px;
+}
+
+.s-admin-meta a {
+    color: #999;
+}
+
+.s-admin-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.s-admin-actions .qx-btn {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+.s-danger {
+    color: #ff2442;
+}
+
+/* 详情页 / 弹层互动 */
+.detail-follow.is-followed {
+    border-color: #e5e5e5;
+    background: #f7f7f7;
+    color: #999;
+}
+
+.qx-icon-btn.is-active {
+    color: #ff2442;
+}
+
+.s-feedback-btn {
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 15px;
+    background: #f7f7f7;
+    color: #999;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.s-feedback-btn:hover {
+    background: #f0f0f0;
+    color: #666;
+}
+
+.s-card-more {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+
+.feed-card:hover .s-card-more,
+.s-card-more:focus-visible {
+    opacity: 1;
+}
+
+.s-comments {
+    margin-top: 4px;
+}
+
+.s-comments-head {
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 14px;
+}
+
+.s-comment-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.s-comment-loading {
+    color: #999;
+    font-size: 13px;
+}
+
+.s-comment {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+.s-comment.is-reply {
+    padding: 8px 0 0;
+}
+
+.s-comment-avatar {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #ff2442;
+    color: #fff;
+    font-size: 12px;
+}
+
+.s-comment-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.s-comment-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.s-comment-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.s-comment-head strong {
+    color: #666;
+    font-weight: 500;
+}
+
+.s-comment-head span {
+    color: #bbb;
+}
+
+.s-comment-content {
+    margin: 4px 0 2px;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.s-comment-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.s-comment-actions button {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #999;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.s-comment-actions button:hover {
+    color: #ff2442;
+}
+
+.s-comment-replies {
+    margin-top: 6px;
+    padding-left: 12px;
+    border-left: 2px solid #f4f4f4;
+}
+
+.s-comment-empty {
+    padding: 14px 0;
+    color: #999;
+    font-size: 13px;
+}
+
+.s-comment-form {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    margin-top: 12px;
+}
+
+.s-comment-form textarea {
+    flex: 1;
+    min-height: 40px;
+    max-height: 100px;
+    padding: 10px 12px;
+    border: 1px solid #eee;
+    border-radius: 20px;
+    background: #fafafa;
+    color: #333;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+}
+
+.s-comment-form textarea:focus {
+    border-color: #ff2442;
+    background: #fff;
+}
+
+.s-comment-form .qx-btn {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 20px;
+}
+
+/* 通知列表 */
+.s-notify-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+}
+
+.s-notify-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 12px;
+    border-bottom: 1px solid #f5f5f5;
+    border-radius: 10px;
+    transition: background .16s ease;
+}
+
+.s-notify-row:hover {
+    background: #fafafa;
+}
+
+.s-notify-row.is-unread {
+    background: #fff7f8;
+}
+
+.s-notify-avatar {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #ff2442;
+    color: #fff;
+    font-size: 15px;
+}
+
+.s-notify-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.s-notify-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.s-notify-text {
+    display: block;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.s-notify-time {
+    display: block;
+    margin-top: 4px;
+    color: #bbb;
+    font-size: 12px;
+}
+
+.s-notify-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #ff2442;
+}
+
+.s-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+
+@media (max-width: 768px) {
+    .s-profile {
+        gap: 14px;
+        padding-top: 18px;
+    }
+
+    .s-profile-avatar {
+        flex-basis: 64px;
+        width: 64px;
+        height: 64px;
+        font-size: 24px;
+    }
+
+    .s-profile-main h1 {
+        font-size: 19px;
+    }
+
+    .s-profile-stats {
+        gap: 18px;
+    }
+
+    .s-follow-btn {
+        height: 32px;
+        padding: 0 14px;
+    }
+
+    .s-card-remove {
+        opacity: 1;
+    }
+
+    .s-card-more {
+        opacity: 1;
+    }
+
+    .s-filter input[name="keyword"] {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .s-profile {
+        flex-wrap: wrap;
+    }
+
+    .s-profile-main {
+        flex-basis: calc(100% - 78px);
+    }
+
+    .s-follow-btn {
+        margin-left: 78px;
+    }
+
+    .s-admin-actions {
+        flex-wrap: wrap;
+    }
+}

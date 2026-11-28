@@ -51,6 +51,7 @@
 
     <sql id="userColumns">
         u.id,
+        u.username,
         u.nickname,
         u.avatar_url,
         u.bio,

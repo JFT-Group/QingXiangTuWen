@@ -43,12 +43,15 @@
         }
         const feedTitle = mediaType === "TEXT" ? ""
             : '<a class="feed-title" href="' + QX.ctx + '/articles/' + a.id + '" data-detail="' + a.id + '">' + title + '</a>';
-        return '<article class="feed-card">' + cover + feedTitle
+        return '<article class="feed-card" data-article-id="' + a.id + '">' + cover + feedTitle
             + '<div class="feed-meta">'
-            + '<span class="feed-author"><span class="mini-avatar">' + initial + '</span>'
-            + '<span>' + author + '</span></span>'
+            + '<a class="feed-author" href="' + QX.ctx + '/users/' + a.authorId + '">'
+            + '<span class="mini-avatar">' + initial + '</span>'
+            + '<span>' + author + '</span></a>'
             + '<span class="feed-stats">' + QX.icon("heart", "icon-xs") + (a.likeCount || 0) + '</span>'
-            + '</div></article>';
+            + '</div>'
+            + '<button class="s-card-more" type="button" data-feedback="' + a.id + '" title="减少推荐">…</button>'
+            + '</article>';
     }
 
     function emptyHtml() {
@@ -285,7 +288,9 @@
             document.getElementById("detail-cover-title").textContent = a.title || "";
         }
         document.getElementById("detail-avatar").textContent = (a.authorName || "?").slice(0, 1);
-        document.getElementById("detail-author").textContent = a.authorName || "";
+        const author = document.getElementById("detail-author");
+        author.textContent = a.authorName || "";
+        author.href = QX.ctx + "/users/" + a.authorId;
         document.getElementById("detail-title").textContent = a.title || "";
         document.getElementById("detail-content").innerHTML = a.content || "";
         document.getElementById("detail-meta").innerHTML =
@@ -296,6 +301,35 @@
         document.getElementById("detail-comment").textContent = a.commentCount || 0;
         const open = document.getElementById("detail-open");
         open.href = QX.ctx + "/articles/" + a.id;
+        if (modal) {
+            modal.dataset.articleId = a.id;
+            modal.dataset.authorId = a.authorId || "";
+        }
+        const follow = document.getElementById("detail-follow");
+        if (follow) {
+            follow.dataset.followAuthor = a.authorId || "";
+            follow.classList.toggle("is-followed", !!a.followedAuthor);
+            follow.textContent = a.followedAuthor ? "已关注" : "关注";
+            follow.setAttribute("aria-pressed", String(!!a.followedAuthor));
+        }
+        const comments = modal ? modal.querySelector(".s-comments") : null;
+        if (comments) comments.dataset.commentArticle = a.id;
+        const feedback = modal ? modal.querySelector("[data-feedback]") : null;
+        if (feedback) {
+            feedback.dataset.feedback = a.id;
+            feedback.hidden = false;
+        }
+        const likeBtn = modal ? modal.querySelector('[data-action="like"]') : null;
+        if (likeBtn) {
+            likeBtn.classList.toggle("is-active", !!a.liked);
+            likeBtn.setAttribute("aria-pressed", String(!!a.liked));
+        }
+        const favoriteBtn = modal ? modal.querySelector('[data-action="favorite"]') : null;
+        if (favoriteBtn) {
+            favoriteBtn.classList.toggle("is-active", !!a.favorited);
+            favoriteBtn.setAttribute("aria-pressed", String(!!a.favorited));
+        }
+        document.dispatchEvent(new CustomEvent("qx:detail", {detail: a}));
     }
 
     function closeDetail(fromUser) {

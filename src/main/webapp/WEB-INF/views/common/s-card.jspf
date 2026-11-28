@@ -1,0 +1,38 @@
+<%-- 社交页面复用的内容卡片；调用方提供 a、ctx、favoriteAction --%>
+<article class="feed-card s-card" data-article-id="${a.id}">
+    <c:choose>
+        <c:when test="${a.mediaType == 'IMAGE' and not empty a.coverUrl}">
+            <a class="cover cover--media" href="${ctx}/articles/${a.id}" aria-label="${fn:escapeXml(a.title)}">
+                <img class="cover-img" src="${ctx}${fn:escapeXml(a.coverUrl)}" alt="">
+                <span class="cover-cat"><c:out value="${empty a.categoryName ? '未分类' : a.categoryName}"/></span>
+            </a>
+        </c:when>
+        <c:when test="${a.mediaType == 'VIDEO'}">
+            <a class="cover cover--media" href="${ctx}/articles/${a.id}"
+               style="background:${fn:escapeXml(a.coverColor)}" aria-label="${fn:escapeXml(a.title)}">
+                <span class="cover-cat"><c:out value="${empty a.categoryName ? '未分类' : a.categoryName}"/></span>
+                <span class="cover-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
+            </a>
+        </c:when>
+        <c:otherwise>
+            <a class="cover" href="${ctx}/articles/${a.id}"
+               style="background:${fn:escapeXml(a.coverColor)}" aria-label="${fn:escapeXml(a.title)}">
+                <span class="cover-cat"><c:out value="${empty a.categoryName ? '未分类' : a.categoryName}"/></span>
+                <strong class="cover-title"><c:out value="${a.title}"/></strong>
+            </a>
+        </c:otherwise>
+    </c:choose>
+    <c:if test="${a.mediaType != 'TEXT'}">
+        <a class="feed-title" href="${ctx}/articles/${a.id}"><c:out value="${a.title}"/></a>
+    </c:if>
+    <div class="feed-meta">
+        <a class="feed-author" href="${ctx}/users/${a.authorId}">
+            <span class="mini-avatar">${fn:escapeXml(fn:substring(a.authorName, 0, 1))}</span>
+            <span><c:out value="${a.authorName}"/></span>
+        </a>
+        <span class="feed-stats"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-heart"/></svg> ${a.likeCount}</span>
+    </div>
+    <c:if test="${favoriteAction}">
+        <button class="s-card-remove" type="button" data-favorite-remove="${a.id}">取消收藏</button>
+    </c:if>
+</article>

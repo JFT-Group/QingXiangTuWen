@@ -16,6 +16,8 @@
 
     <div class="qx-top-actions">
         <a class="qx-nav-link" href="${ctx}/discover">发现</a>
+        <a class="qx-nav-link" href="${ctx}/following">关注</a>
+        <a class="qx-nav-link" href="${ctx}/me/favorites">收藏</a>
         <c:if test="${loginUser.hasPermission('article:create')}">
             <a class="qx-nav-link" href="${ctx}/creator/mine">我的内容</a>
         </c:if>

@@ -5,7 +5,7 @@
 | 成员 | 成员 C |
 | 负责模块 | 互动、关注与分发 |
 | 分支 | `feat/c-login` |
-| 文档版本 | v0.5（P4 关注与分发） |
+| 文档版本 | v0.8（P5 走查确认） |
 | 最后更新 | 2026-11-28 |
 
 > P0 只完成评分点拆解、契约确认、基线记录与文档骨架；业务代码、SQL 从 P1 开始。
@@ -151,6 +151,10 @@
 | GET | `/api/v1/articles/following` | 登录 | 关注流 |
 | POST | `/api/v1/feedback` | 登录 + CSRF | 减少推荐 |
 | DELETE | `/api/v1/feedback/{articleId}` | 登录 + CSRF | 恢复推荐 |
+| GET | `/api/v1/notifications` | 登录 | 我的通知分页（C 代改 A） |
+| GET | `/api/v1/notifications/unread-count` | 登录 | 未读数（C 代改 A） |
+| PUT | `/api/v1/notifications/{id}/read` | 登录 + CSRF | 单条已读（C 代改 A） |
+| PUT | `/api/v1/notifications/read-all` | 登录 + CSRF | 全部已读（C 代改 A） |
 
 > 详细请求 / 响应、错误码在 P2–P4 实现时补齐；接口文档第 10–13 章为单一来源。
 
@@ -244,19 +248,50 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 
 ## 6. 前端实现
 
-> P5 实现后补页面、交互、截图；这里先锁定范围。
+**P5 已实现文件**
 
-| 页面 / 组件 | 路径 | 说明 |
-|---|---|---|
-| 详情互动区 | B 的 `/articles/{id}` 与发现页弹层 | 点赞 / 收藏 / 关注 / 评论列表 / 评论输入 |
-| 关注流 | `/following` | 复用信息流卡片；空态引导去发现 |
-| 作者主页 | `/users/{id}` | 头像、昵称、简介、粉丝 / 关注数、关注按钮、已发布内容 |
-| 我的收藏 | `/me/favorites` | 收藏卡片列表 + 取消收藏 |
-| 评论治理 | `/admin/comments` | 关键词 / 状态 / 文章筛选，隐藏 / 恢复 / 删除 |
+| 类型 | 文件 |
+|---|---|
+| 页面控制器 | `FollowingPageController`、`UserProfilePageController`、`FavoritesPageController`、`AdminCommentPageController` |
+| JSP | `following.jsp`、`user-profile.jsp`、`favorites.jsp`、`admin-comments.jsp`、`common/s-card.jspf` |
+| 样式 | `static/css/social.css` |
+| 脚本 | `static/js/interaction.js`、`follow.js`、`favorites.js`、`social-admin.js` |
+
+**P5 走查修正（C）**
+
+| 类型 | 文件 / 内容 |
+|---|---|
+| 作者主页 | `GET /users/{id}?tab=followers|following` 直达对应 Tab；`follow.js` 读取 `data-initial-tab` 自动加载 |
+| 用户行 | `UserSummaryVO` 增加 `username`；粉丝/关注列表显示头像、昵称、`@username · ID`，整行跳 `/users/{id}` |
+| 账号中心 | `me.jsp` 三个统计改为链接：粉丝 → `?tab=followers`、关注 → `?tab=following`、未读通知 → `/notifications`（A 页面，仅最小补丁，请 A review） |
+
+**通知读取（C 代改 A，单独提交）**
+
+| 类型 | 文件 / 内容 |
+|---|---|
+| 接口 | `GET /api/v1/notifications`、`GET /api/v1/notifications/unread-count`、`PUT /api/v1/notifications/{id}/read`、`PUT /api/v1/notifications/read-all` |
+| 后端 | `NotificationVO`、`NotificationMapper` + XML、`NotificationService` 列表/未读/已读、`NotificationApiController`、`NotificationPageController` |
+| 页面 | `notifications.jsp`、`static/js/notifications.js`、`social.css` 通知样式、侧栏“通知”入口 |
+| 跳转 | ARTICLE → `/articles/{targetId}`；COMMENT / REPLY → 关联文章；FOLLOW → 触发人主页 |
+
+
+**B 侧最小 hook**
+
+- `article-detail.jsp`：文章/作者 data 属性、关注按钮、评论容器、操作条、减少推荐、脚本与样式。
+- `discover.jsp`：卡片作者链接、卡片减少推荐、弹层关注/评论/操作条、`interaction.js`。
+- `feed.js`：填充弹层后同步 author id、关注状态、互动状态，并派发 `qx:detail`。
+- `b-topbar.jspf`、`b-sidebar.jspf`、`b-mobile-nav.jspf`：关注、我的收藏入口。
+
+**交互与状态**
+
+- 点赞 / 收藏 / 关注：乐观更新，失败回滚并 toast。
+- 评论：一级评论 + 回复、删除、空态、加载态；发布后刷新评论与计数。
+- 作者主页：作品 / 粉丝 / 关注三个 Tab；粉丝/关注列表懒加载并带关注按钮。
+- 评论治理：关键词/状态/文章筛选，隐藏/恢复/删除。
+- 响应式：1440 / 768 / 390 三档；移动端卡片操作按钮常显。
 
 - 视觉按 `docs/UIUX-小红书.md`：白底、`#333`、品牌红、卡片无边框无阴影、评论项 padding 8。
-- 点赞 / 收藏 / 关注先乐观更新，失败回滚并提示；请求未完成禁止重复点击。
-- 所有 fetch 走 `QX.api`，自动带 `X-CSRF-Token`；无 JS 时内容仍可读。
+- 所有 fetch 走 `QX.api`，自动带 `X-CSRF-Token`；无 JS 时页面内容仍可读。
 
 ## 7. 测试
 
@@ -286,8 +321,9 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 | `FollowServiceTest` | 8 | 关注自己、目标不存在、幂等、计数、通知、关注流 | PASS |
 | `FeedbackServiceTest` | 3 | 已发布校验、减少推荐、取消 | PASS |
 | `UserFollowMapperIntegrationTest` | 2 | 唯一键幂等、粉丝/关注 join、计数 | PASS |
+| `NotificationServiceTest` | 9 | 通知跳转地址、评论回落、类型筛选、未读数、已读 404、全部已读、自己操作不发通知 | PASS |
 
-全量：24 个测试类、132 个用例，失败 0、错误 0。
+全量：25 个测试类、141 个用例，失败 0、错误 0。
 
 ### 7.3 发现的问题
 
@@ -295,7 +331,7 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 |---|---|---|---|
 | 测试启动时 `log4j:ERROR ... \logs\qingxiang.log` | `log4j.properties` 使用绝对根路径，本机无 `\logs` 目录 | 仅告警，不影响测试结果；P0 记录，后续如需可改相对路径 | 119 个用例仍全绿 |
 | `pom.xml` 本地改动 | lombok 从 1.18.34 调到 1.18.48，另有 1 行空行 | 按成员 C 决定保留；提交时在说明中记录，不混入业务逻辑 | 编译与测试通过 |
-| `GET /api/v1/notifications` 返回 404 | A 的通知列表 Controller 尚未实现 | P2 改用 `notification` 表查询验证；P6 再和 A 联调 | 表中已有 LIKE / FAVORITE 记录 |
+| `GET /api/v1/notifications` 返回 404 | A 的通知列表 Controller 尚未实现 | P5 走查时由 C 代改读取接口与 `/notifications` 页面，单独提交并注明“C 代改，A review” | `NotificationServiceTest` 9 用例通过 |
 
 ### 7.4 ApiFox 项目结构与证据（P2）
 
@@ -314,7 +350,7 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 | C-详情互动 (2) | `GET 阅读者-点赞后详情`、`GET 阅读者-收藏后详情` |
 | C-通知验证 (1) | `GET creator-通知列表` |
 
-> A 的 `/api/v1/notifications` 实测 404（Controller 未实现）；P2 通知验证改用 `notification` 表查询，P6 再联调 A 的接口。
+> A 的 `/api/v1/notifications` 在 P2 实测 404（Controller 未实现）；P5 已由 C 代改补齐读取接口，单独提交并请 A review。
 
 截图统一放 `docs/screenshots/c/`，命名：
 
@@ -376,6 +412,20 @@ C-通知验证 (1)
 
 执行结果：8/8 截图完成；F0=0，关注、重复关注、关注自己 400、关注流、取关、作者主页、减少推荐、FOLLOW 通知均通过。
 
+#### P5 前端走查（不单独截图）
+
+按成员 C 决定，P5 页面不再单独截图；前端以实际浏览器走查确认（2026-11-28）：
+
+| 走查项 | 结果 |
+|---|---|
+| 详情页 / 发现弹层：点赞、收藏、关注、评论、减少推荐 | 正常 |
+| 作者主页：作品 / 粉丝 / 关注 Tab，粉丝/关注列表可点进用户主页 | 正常 |
+| 我的收藏、关注流、评论治理页面 | 正常 |
+| `/me` 三个统计数字：粉丝、关注、未读通知均可点击进入 | 正常 |
+| 通知列表：列表展示、单条已读、全部已读 | 正常 |
+
+ApiFox 证据仍保留 P2–P4，不重复截图。
+
 ### 7.5 P1 数据库验证
 
 | 检查 | 结果 |
@@ -404,7 +454,7 @@ C-通知验证 (1)
 - 命名：`pX-<类型>-<场景>.png`；类型用 `arch` / `er` / `flow` / `sql` / `api` / `page` / `test`，全小写、短横线、无中文和空格。
 - P1 已有：`p1-arch-module.png`、`p1-er-social.png`、`p1-flow-like.png`、`p1-flow-comment.png`、`p1-flow-follow.png`、`p1-flow-feed-feedback.png`、`p1-sql-tables.png`。
 - P1 的 SQL 只保留 `p1-sql-tables.png` 一张作为建表完成证据；表结构、索引、外键、EXPLAIN 已在 7.5 以文字记录，不再要求 13 张 SQL 截图。
-- P2 起 ApiFox 示例：`p2-api-like-200.png`、`p2-api-like-idempotent.png`；页面示例：`p5-page-following-1440.png`。
+- P2 起 ApiFox 示例：`p2-api-like-200.png`、`p2-api-like-idempotent.png`；P5 页面按成员 C 决定不单独截图，改为走查记录。
 - P3 起每阶段默认只截 6–8 张核心证据，不逐接口截图；P2 的 13 张属于首次完整验证，后续不重复。
 
 ## 8. 联调与契约
@@ -418,7 +468,7 @@ C-通知验证 (1)
 | 3 | 减少推荐过滤 | B 的 `feed` 增加 `currentUserId`，用 `NOT EXISTS reader_feedback` 排除 | 待 P3/P4 落地验证 |
 | 4 | 详情互动状态 | B 的 `ArticleService.detail` 调 C 的 `InteractionQueryService.fillState(vo, viewerId)`；B 增加 `authorIdOf(articleId)` | P2/P3 已接入 |
 | 5 | `/api/v1/users/**` 匿名访问 | 按接口文档“公开”，A 放行 GET；写接口仍 401 | 待 A 确认落地 |
-| 6 | 粉丝 / 关注列表用户信息 | C 自有只读 XML join `sys_user`，A review | 待 A review |
+| 6 | 粉丝 / 关注列表用户信息 | C 自有只读 XML join `sys_user`，A review | P5 已补 `username`，待 A review |
 
 - 协作意向：A/B 表示可以配合（2026-11-27 成员 C 确认）。
 - 共享页面钩子：B 的详情页 / 发现页 / 公共外壳由 B 合并 C 的按钮 id、脚本引入、侧栏入口。
@@ -435,6 +485,9 @@ C-通知验证 (1)
 | 2026-11-28 | B | `feedByAuthors(authorIds,page,size,sort)` | P4 已接入，关注流 |
 | 2026-11-28 | B | `ArticleQuery.excludeFeedbackUserId` + `NOT EXISTS reader_feedback` | P4 已接入，减少推荐过滤 |
 | 2026-11-28 | A | `/api/v1/users/**` 公开 | P4 已放行；写接口仍显式 401 |
+| 2026-11-28 | B | 详情/发现/外壳页面 hook | P5 已接入；评论、互动、关注、减少推荐、导航入口 |
+| 2026-11-28 | A | 账号中心通知数字可点击 | C 补 `/notifications` 页面与读取接口；`me.jsp` 仅改三个统计链接，请 A review；单独 commit |
+| 2026-11-28 | C | 粉丝 / 关注直达 | `/users/{id}?tab=followers|following` 自动加载，用户行显示头像 + 昵称 + `@username · ID` |
 
 ## 9. AI 使用记录
 
@@ -446,6 +499,9 @@ C-通知验证 (1)
 | P2 | 点赞 / 收藏、计数、通知、B 侧接入 | 代码与 95 用例完成；ApiFox 11/12 通过 |
 | P3 | 评论、回复、治理、敏感词、日志 | 代码与 119 用例完成；ApiFox 8/8 通过 |
 | P4 | 关注、粉丝、作者主页、关注流、减少推荐 | 代码与 132 用例完成；ApiFox 8/8 通过 |
+| P5 | 详情互动、关注流、作者主页、我的收藏、评论治理页面 | 页面完成；走查后补粉丝/关注直达与通知读取（A 代改）；141 用例全绿 |
+| P5 修正 | 粉丝/关注直达、用户行信息、账号中心统计链接 | 作者主页 Tab、`username`、`me.jsp` 最小补丁 |
+| P5 代改 | 通知读取接口与 `/notifications` 页面 | 单独提交，提交说明“C 代改，A review” |
 
 ## 10. 增量记录
 
@@ -455,7 +511,10 @@ C-通知验证 (1)
 | 2026-11-28 | P1：社交库表与设计图 | 5 张表；ER + 分层 + 4 张流程图 | 脚本执行 2 次 + EXPLAIN + 79 用例回归 | `1aecdab` |
 | 2026-11-28 | P2：点赞 / 收藏闭环 | `PUT/DELETE like`、`favorite`、`GET /me/favorites`；详情状态回填 | 95 用例全绿；ApiFox 11/12 通过，通知 API 待 A | `4c14271` |
 | 2026-11-28 | P3：评论 / 回复 / 治理 | `GET/POST /articles/{id}/comments`、`DELETE /comments/{id}`、`/admin/comments` | 119 用例全绿；ApiFox 8/8 通过 | `4aa3eca` |
-| 2026-11-28 | P4：关注 / 粉丝 / 关注流 / 减少推荐 | `users/{id}/follow`、`followers`、`following`、`users/{id}`、`articles/following`、`feedback` | 132 用例全绿；ApiFox 8/8 通过 | 待提交 |
+| 2026-11-28 | P4：关注 / 粉丝 / 关注流 / 减少推荐 | `users/{id}/follow`、`followers`、`following`、`users/{id}`、`articles/following`、`feedback` | 132 用例全绿；ApiFox 8/8 通过 | `e41d492` |
+| 2026-11-28 | P5：页面与联调 | 4 个页面、详情/弹层互动、social.css、4 个 JS；B 侧页面 hook | 141 用例全绿；前端走查通过（不单独截图） | 待提交 |
+| 2026-11-28 | P5 修正：列表直达 | 作者主页 `tab` 参数、`UserSummaryVO.username`、`me.jsp` 三个统计链接 | 141 用例全绿 | 随 P5 提交；`me.jsp` 请 A review |
+| 2026-11-28 | A 通知读取（C 代改） | 通知 API 4 个、`NotificationVO`、Mapper XML、`/notifications` 页面、`notifications.js`、侧栏入口 | 141 用例全绿；`NotificationServiceTest` 9 用例 | 单独提交：`feat(a): 补通知读取接口与未读页面（C 代改，A review）` |
 
 ## 11. 自评与答辩
 
@@ -484,7 +543,7 @@ C-通知验证 (1)
 
 ## 12. 附录
 
-- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`；P1 提交 `1aecdab`；P2 提交 `4c14271`；P3 提交 `4aa3eca`。
+- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`；P1 提交 `1aecdab`；P2 提交 `4c14271`；P3 提交 `4aa3eca`；P4 提交 `e41d492`。
 - 环境：Apache Maven 3.9.6；JDK 17.0.18；MySQL 9.3.0；Tomcat 9 + cargo，`http://127.0.0.1:18080/qingxiang/`。
 - 数据库：`qingxiang` 现有 4 个用户、8 篇文章；已发布文章 id `4/3/2`，可用于互动测试。
 - 演示账号：`reviewer / creator / reader`，密码均为 `123456`。
