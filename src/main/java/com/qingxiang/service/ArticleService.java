@@ -136,6 +136,18 @@ public class ArticleService {
         return articleMapper.selectCardsByIds(ids);
     }
 
+    /** 取文章作者；文章不存在或已删除返回 null */
+    public Long authorIdOf(Long articleId) {
+        if (articleId == null) {
+            return null;
+        }
+        Article article = articleMapper.selectById(articleId);
+        if (article == null || Integer.valueOf(1).equals(article.getDeleted())) {
+            return null;
+        }
+        return article.getAuthorId();
+    }
+
     public boolean isPublished(Long id) {
         if (id == null) {
             return false;

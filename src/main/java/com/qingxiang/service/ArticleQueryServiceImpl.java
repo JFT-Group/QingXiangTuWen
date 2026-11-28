@@ -42,6 +42,12 @@ public class ArticleQueryServiceImpl implements ArticleQueryService {
         return articleService.cardsByIds(ids);
     }
 
+    /** C 删除评论时校验文章作者 */
+    @Override
+    public Long authorIdOf(Long articleId) {
+        return articleService.authorIdOf(articleId);
+    }
+
     @Override
     public boolean isPublished(Long id) {
         return articleService.isPublished(id);

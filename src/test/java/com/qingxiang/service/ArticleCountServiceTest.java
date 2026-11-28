@@ -45,4 +45,17 @@ class ArticleCountServiceTest {
         ArticleCountVO decreased = articleCountService.decreaseFavorite(4L);
         assertEquals(before.getFavoriteCount(), decreased.getFavoriteCount());
     }
+
+    /** 评论 +1 后再 -1，回到原计数 */
+    @Test
+    void increaseThenDecreaseCommentRestoresOriginalCount() {
+        Integer before = articleCountService.commentCount(4L);
+        assertNotNull(before);
+
+        Integer increased = articleCountService.increaseComment(4L);
+        assertEquals(before + 1, increased);
+
+        Integer decreased = articleCountService.decreaseComment(4L);
+        assertEquals(before, decreased);
+    }
 }

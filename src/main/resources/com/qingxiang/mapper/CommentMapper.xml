@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingxiang.mapper.CommentMapper">
+
+    <sql id="commentColumns">
+        c.id,
+        c.article_id,
+        c.user_id,
+        u.nickname,
+        u.avatar_url,
+        c.parent_id,
+        c.content,
+        CASE c.status WHEN 1 THEN 'VISIBLE' ELSE 'HIDDEN' END AS status,
+        c.create_time
+    </sql>
+
+    <!-- 一级评论分页：只查可见、未删 -->
+    <select id="selectTopLevelPage" resultType="com.qingxiang.vo.CommentVO">
+        SELECT <include refid="commentColumns"/>
+        FROM comment c
+        JOIN sys_user u ON u.id = c.user_id AND u.deleted = 0
+        WHERE c.article_id = #{articleId}
+          AND c.parent_id = 0
+          AND c.deleted = 0
+          AND c.status = 1
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
+    <!-- 批量查回复：避免每条一级评论再查一次 -->
+    <select id="selectRepliesByParentIds" resultType="com.qingxiang.vo.CommentVO">
+        SELECT <include refid="commentColumns"/>
+        FROM comment c
+        JOIN sys_user u ON u.id = c.user_id AND u.deleted = 0
+        WHERE c.parent_id IN
+        <foreach collection="parentIds" item="pid" open="(" separator="," close=")">#{pid}</foreach>
+          AND c.deleted = 0
+          AND c.status = 1
+        ORDER BY c.create_time ASC, c.id ASC
+    </select>
+
+    <!-- 新建后回查展示字段 -->
+    <select id="selectVoById" resultType="com.qingxiang.vo.CommentVO">
+        SELECT <include refid="commentColumns"/>
+        FROM comment c
+        JOIN sys_user u ON u.id = c.user_id AND u.deleted = 0
+        WHERE c.id = #{id} AND c.deleted = 0
+    </select>
+
+    <!-- 后台治理分页 -->
+    <select id="selectAdminPage" resultType="com.qingxiang.vo.AdminCommentVO">
+        SELECT c.id,
+               c.article_id,
+               a.title AS article_title,
+               c.user_id,
+               u.nickname,
+               c.parent_id,
+               c.content,
+               CASE c.status WHEN 1 THEN 'VISIBLE' ELSE 'HIDDEN' END AS status,
+               c.create_time
+        FROM comment c
+        JOIN article a ON a.id = c.article_id
+        JOIN sys_user u ON u.id = c.user_id AND u.deleted = 0
+        WHERE c.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (c.content LIKE CONCAT('%', #{keyword}, '%')
+                 OR u.nickname LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.title LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND c.status = #{status}
+        </if>
+        <if test="articleId != null">
+            AND c.article_id = #{articleId}
+        </if>
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
+    <!-- 逻辑删除单条评论 -->
+    <update id="softDeleteById">
+        UPDATE comment
+        SET deleted = 1, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- 逻辑删除一级评论及其回复 -->
+    <update id="softDeleteWithReplies">
+        UPDATE comment
+        SET deleted = 1, update_time = NOW()
+        WHERE deleted = 0 AND (id = #{id} OR parent_id = #{id})
+    </update>
+
+    <!-- 更新单条评论状态 -->
+    <update id="updateStatusById">
+        UPDATE comment
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- 更新一级评论及其回复状态 -->
+    <update id="updateStatusWithReplies">
+        UPDATE comment
+        SET status = #{status}, update_time = NOW()
+        WHERE deleted = 0 AND (id = #{id} OR parent_id = #{id})
+    </update>
+
+    <!-- 一级评论及回复中可见未删的数量 -->
+    <select id="countVisibleTree" resultType="int">
+        SELECT COUNT(*) FROM comment
+        WHERE deleted = 0 AND status = 1 AND (id = #{id} OR parent_id = #{id})
+    </select>
+
+    <!-- 一级评论及回复中未删的数量 -->
+    <select id="countTree" resultType="int">
+        SELECT COUNT(*) FROM comment
+        WHERE deleted = 0 AND (id = #{id} OR parent_id = #{id})
+    </select>
+</mapper>

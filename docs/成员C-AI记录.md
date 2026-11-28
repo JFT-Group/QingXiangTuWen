@@ -16,8 +16,8 @@
 |---|---|---|---|
 | P0 | 需求边界、契约、基线、文档骨架 | 已完成 | 文档 `7941a49`，pom `0320869` |
 | P1 | 5 张社交表、E-R 图、流程图 | 已完成 | `1aecdab` |
-| P2 | 点赞 / 收藏闭环 | ApiFox 11/12 通过；通知 API 待 A | — |
-| P3 | 评论 / 回复 / 评论治理 | 待开始 | — |
+| P2 | 点赞 / 收藏闭环 | 已完成（通知 API 待 A） | `4c14271` |
+| P3 | 评论 / 回复 / 评论治理 | 已完成，待提交 | — |
 | P4 | 关注 / 粉丝 / 关注流 / 减少推荐 | 待开始 | — |
 | P5 | 页面与联调 | 待开始 | — |
 | P6 | 全量测试、ApiFox、答辩材料 | 待开始 | — |
@@ -200,11 +200,74 @@
 ### 5.7 下一步
 
 - 通知列表 API 是 A 的待办；P6 联调时再跑 `/api/v1/notifications`。
-- P2 其余用例已通过，截图已保存；提交 P2 后把 hash 发给 AI，补进开发文档第 10 章。
+- P2 其余用例已通过，截图已保存；已提交 `4c14271`。
+- 已创建项目级薄 skill：`.trae/skills/qx-c-phase-delivery/SKILL.md`；P3 起 ApiFox 默认只截 6–8 张核心证据。
 
-## 6. P3：评论 / 回复 / 治理（待开始）
+## 6. P3：评论 / 回复 / 治理
 
-> 重点：层级、敏感词、三种删除权限、计数回退、操作日志、评论列表 2 次查询。
+### 6.1 我让 AI 做什么
+
+- 实现评论列表、发表评论、回复、删除、后台治理。
+- 一级评论 + 一层回复；敏感词拦截；三种删除权限。
+- `comment_count` 原子更新，删除/隐藏/恢复同步。
+- 通知：评论通知文章作者，回复通知被回复人，自己不通知。
+- 审核者删除/隐藏/恢复写操作日志。
+- 补测试，按 6–8 张截图策略跑 ApiFox。
+
+### 6.2 我确认的决策
+
+- 删除一级评论时，连带删除它下面的回复。
+- 删除权限：评论作者 / 文章作者 / 审核者（`comment:manage`）。
+- B 增加 `authorIdOf(articleId)`，由 AI 直接改最小代码。
+- 隐藏/恢复一级评论时，也连带处理回复，保证 `comment_count` 一致。
+
+### 6.3 AI 给了什么
+
+- `Comment` 实体、`CommentMapper` + XML。
+- `CommentService`：列表、发表、回复、删除、隐藏/恢复。
+- `SensitiveWordFilter`：本地敏感词表。
+- `CommentApiController`：5 个接口。
+- `CommentCreateRequest`、`CommentStatusRequest`、`CommentVO`、`AdminCommentVO`。
+- B 侧 `authorIdOf`，`ArticleCountService` 评论计数 +1/-1/按数量增减。
+- 测试：`CommentServiceTest` 16、`SensitiveWordFilterTest` 4、`CommentMapperIntegrationTest` 3、`ArticleCountServiceTest` 增加 1。
+
+### 6.4 遇到的问题与解决
+
+| 问题 | 怎么解决 |
+|---|---|
+| P2 的 `ArticleLikeMapperIntegrationTest` 失败，因为数据库里有之前 API 测试留下的点赞 | 测试开始先 `deleteByUserAndArticle` 清理，再验证幂等；不依赖环境残留 |
+| 删除一级评论后回复变孤儿、计数不一致 | 一级评论删除/隐藏/恢复都连带处理回复，按可见数量回退/回加 |
+| 评论列表每条查回复会 N+1 | 一级评论分页后，`parent_id IN (...)` 批量查回复 |
+| 文章作者删评论需要作者 id | B 的 `ArticleQueryService` 增加 `authorIdOf` |
+
+### 6.5 怎么验证
+
+- `mvn -B clean test`：21 个测试类、119 个用例，失败 0、错误 0。
+- `CommentMapperIntegrationTest` 验证一级分页 + 批量回复、治理筛选、连带删除。
+- `CommentServiceTest` 覆盖字数、敏感词、层级、三种删除权限、计数、通知、治理。
+- ApiFox 8 张证据已完成：
+  - C1 = 16（reader 的一级评论）
+  - R1 = 18（p3tester 对 16 的回复）
+  - 创建、回复、列表、400、403、404、隐藏/恢复、DB 通知均通过。
+- A 的通知读取 API 仍是 404，通知用 `notification` 表验证 COMMENT / REPLY。
+
+### 6.6 P3 ApiFox 最小证据（6–8 张）
+
+| 截图 | 场景 |
+|---|---|
+| `p3-api-comment-create-200.png` | 一级评论成功 |
+| `p3-api-comment-reply-200.png` | 回复成功 |
+| `p3-api-comment-list.png` | 列表含回复 |
+| `p3-api-comment-400.png` | 敏感词 / 空内容 / 超长任一 |
+| `p3-api-comment-403.png` | 无权限删除 |
+| `p3-api-comment-404.png` | 不存在文章 / 评论 |
+| `p3-api-admin-hide.png` | 隐藏 / 恢复 + 计数 |
+| `p3-db-notification-comment.png` | DB 确认 COMMENT / REPLY |
+
+### 6.7 下一步
+
+- 用户提交 P3，把 hash 发我，补进开发文档第 10 章和本记录。
+- 然后进入 P4：关注、粉丝、作者主页、关注流、减少推荐。
 
 ## 7. P4：关注 / 分发（待开始）
 

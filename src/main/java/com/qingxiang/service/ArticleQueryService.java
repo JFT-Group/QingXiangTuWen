@@ -21,5 +21,8 @@ public interface ArticleQueryService {
     /** 按 id 批量取已发布文章卡片；返回顺序不保证，调用方自行排序。 */
     List<ArticleCardVO> cardsByIds(List<Long> ids);
 
+    /** 取文章作者；文章不存在或已删除返回 null。C 删除评论时校验权限。 */
+    Long authorIdOf(Long articleId);
+
     boolean isPublished(Long id);
 }

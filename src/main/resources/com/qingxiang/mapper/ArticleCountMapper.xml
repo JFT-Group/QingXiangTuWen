@@ -31,6 +31,40 @@
         WHERE id = #{articleId} AND deleted = 0
     </update>
 
+    <!-- 评论数 +1 -->
+    <update id="increaseComment">
+        UPDATE article
+        SET comment_count = comment_count + 1
+        WHERE id = #{articleId} AND deleted = 0
+    </update>
+
+    <!-- 评论数 -1，最小为 0 -->
+    <update id="decreaseComment">
+        UPDATE article
+        SET comment_count = GREATEST(comment_count - 1, 0)
+        WHERE id = #{articleId} AND deleted = 0
+    </update>
+
+    <!-- 评论数减少 amount，最小为 0 -->
+    <update id="decreaseCommentBy">
+        UPDATE article
+        SET comment_count = GREATEST(comment_count - #{amount}, 0)
+        WHERE id = #{articleId} AND deleted = 0
+    </update>
+
+    <!-- 评论数增加 amount -->
+    <update id="increaseCommentBy">
+        UPDATE article
+        SET comment_count = comment_count + #{amount}
+        WHERE id = #{articleId} AND deleted = 0
+    </update>
+
+    <!-- 读取评论数 -->
+    <select id="selectCommentCount" resultType="int">
+        SELECT comment_count FROM article
+        WHERE id = #{articleId} AND deleted = 0
+    </select>
+
     <!-- 读取当前计数 -->
     <select id="selectCounts" resultType="com.qingxiang.vo.ArticleCountVO">
         SELECT like_count, favorite_count

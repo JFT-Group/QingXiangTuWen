@@ -24,6 +24,7 @@ class ArticleLikeMapperIntegrationTest {
     /** 点赞：第一次插入 1，第二次 0，删除后回到 0 */
     @Test
     void likeInsertIsIdempotent() {
+        articleLikeMapper.deleteByUserAndArticle(3L, 4L);
         assertEquals(1, articleLikeMapper.insertIgnore(3L, 4L));
         assertEquals(0, articleLikeMapper.insertIgnore(3L, 4L));
         assertEquals(1, articleLikeMapper.countByUserAndArticle(3L, 4L));
@@ -34,6 +35,7 @@ class ArticleLikeMapperIntegrationTest {
     /** 收藏：第一次插入 1，第二次 0，删除后回到 0 */
     @Test
     void favoriteInsertIsIdempotent() {
+        articleFavoriteMapper.deleteByUserAndArticle(3L, 4L);
         assertEquals(1, articleFavoriteMapper.insertIgnore(3L, 4L));
         assertEquals(0, articleFavoriteMapper.insertIgnore(3L, 4L));
         assertEquals(1, articleFavoriteMapper.countByUserAndArticle(3L, 4L));

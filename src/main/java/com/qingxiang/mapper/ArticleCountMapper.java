@@ -21,6 +21,21 @@ public interface ArticleCountMapper {
     /** 收藏数 -1，最小为 0 */
     int decreaseFavorite(@Param("articleId") Long articleId);
 
+    /** 评论数 +1 */
+    int increaseComment(@Param("articleId") Long articleId);
+
+    /** 评论数 -1，最小为 0 */
+    int decreaseComment(@Param("articleId") Long articleId);
+
+    /** 评论数增加 amount */
+    int increaseCommentBy(@Param("articleId") Long articleId, @Param("amount") int amount);
+
+    /** 评论数减少 amount，最小为 0 */
+    int decreaseCommentBy(@Param("articleId") Long articleId, @Param("amount") int amount);
+
+    /** 读取评论数；文章不存在返回 null */
+    Integer selectCommentCount(@Param("articleId") Long articleId);
+
     /** 读取当前点赞 / 收藏计数；文章不存在返回 null */
     ArticleCountVO selectCounts(@Param("articleId") Long articleId);
 }
