@@ -15,8 +15,8 @@
 | 阶段 | 主题 | 状态 | Commit |
 |---|---|---|---|
 | P0 | 需求边界、契约、基线、文档骨架 | 已完成 | 文档 `7941a49`，pom `0320869` |
-| P1 | 5 张社交表、E-R 图、流程图 | 已完成（待提交） | 待我提交 |
-| P2 | 点赞 / 收藏闭环 | 待开始 | — |
+| P1 | 5 张社交表、E-R 图、流程图 | 已完成 | `1aecdab` |
+| P2 | 点赞 / 收藏闭环 | ApiFox 11/12 通过；通知 API 待 A | — |
 | P3 | 评论 / 回复 / 评论治理 | 待开始 | — |
 | P4 | 关注 / 粉丝 / 关注流 / 减少推荐 | 待开始 | — |
 | P5 | 页面与联调 | 待开始 | — |
@@ -114,12 +114,93 @@
   - 我的收藏命中 `idx_favorite_user_time`。
 - `mvn -B clean test` 仍 79 用例全绿。
 - 6 张设计图已插入开发文档 3.5 / 5.2；`p1-sql-tables.png` 作为 SQL 证据。
+- 我提交 P1：`1aecdab`（11 个文件，含 SQL、开发文档、AI 记录、README、7 张截图）。
 
 ---
 
-## 5. P2：点赞 / 收藏（待开始）
+## 5. P2：点赞 / 收藏
 
-> 开始后追加：我让 AI 做什么、AI 给了什么、我改了什么、遇到的问题、怎么验证。重点：幂等、计数、通知、ApiFox 成功/幂等截图。
+### 5.1 我让 AI 做什么
+
+- 实现 `PUT/DELETE /articles/{id}/like`、`favorite`，以及 `GET /me/favorites`。
+- 唯一键幂等：重复点赞 / 收藏不重复计数，取消不为负。
+- 点赞 / 收藏成功后通知作者，自己操作自己不发。
+- 详情返回 `liked/favorited` 正确。
+- 补 P2 单元 / 集成测试。
+- 给出 ApiFox 项目名、目录名、接口名和截图命名，我负责跑 ApiFox。
+
+### 5.2 AI 给了什么
+
+- `ArticleLike`、`ArticleFavorite` 实体和 Mapper / XML。
+- `ArticleCountService`：`like_count` / `favorite_count` 原子 +1、`GREATEST(-1, 0)`。
+- `InteractionService`：点赞 / 收藏 / 取消 / 我的收藏 / 通知。
+- `InteractionApiController`：5 个接口。
+- `InteractionQueryService`：给详情回填 `liked/favorited`。
+- B 侧最小接入：`ArticleQueryService.cardsByIds`、`ArticleService.cardsByIds`、`ArticleService.detail` 调 C 回填。
+- 测试：`InteractionServiceTest` 10、`InteractionQueryServiceTest` 2、`ArticleLikeMapperIntegrationTest` 2、`ArticleCountServiceTest` 2。
+
+### 5.3 我改了什么、决定了什么
+
+- 按建议让 AI 直接改 B 的最小代码：`cardsByIds` + 详情回填；我 review 后提交。
+- 我的收藏放 P2，用 B 的 `cardsByIds` 组装卡片，保持收藏时间倒序。
+- ApiFox 由我跑、我截图；AI 只给结构和命名。
+- 截图统一 `docs/screenshots/c/`，P2 用 `p2-api-*.png`。
+
+### 5.4 遇到的问题与解决
+
+| 问题 | 我怎么让 AI 解决 |
+|---|---|
+| 本地 18080 没启动，cargo 配置的 Tomcat 路径不存在 | 不做真实 HTTP 冒烟，先用单元 / 集成测试验证；ApiFox 由我在能启动的环境跑 |
+| 本地 IDEA 实际地址是 `localhost:8080/qingxiang_war_exploded`，不是 README 的 18080 | 用 PowerShell 调登录接口返回 200 + 64 位 csrfToken，ApiFox 环境按实际地址配置 |
+| `ArticleService` 新增 `InteractionQueryService` 依赖后，原有测试构造器不匹配 | AI 更新 `ArticleServiceTest`，注入 mock，原有 11 个用例继续通过 |
+| 计数逻辑要防负数、防重复 | 用唯一键 + `INSERT IGNORE` 影响行数；计数 SQL 用 `GREATEST(x-1, 0)` |
+| 详情 `liked/favorited` 原本恒 false | B 的 `ArticleService.detail` 调 C 的 `InteractionQueryService.fillState` |
+| `GET /api/v1/notifications` 返回 404 | A 的通知列表 Controller 还没实现；C 不越权写 A 的接口。P2 改用 `notification` 表查询验证，P6 再和 A 联调 |
+
+### 5.5 怎么验证
+
+- `mvn -B clean test`：18 个测试类、95 个用例，失败 0、错误 0。
+- `ArticleLikeMapperIntegrationTest` 证明 `INSERT IGNORE` 第一次 1、第二次 0。
+- `ArticleCountServiceTest` 证明 +1 / -1 后回到原值。
+- `InteractionServiceTest` 覆盖重复操作、取消、通知、自己操作不通知、404。
+- ApiFox 实测：点赞、收藏、幂等、取消、我的收藏、详情状态、401、404 均通过，截图已保存。
+- 通知列表 API 返回 404：A 的 Controller 未实现；C 侧 `NotificationService` 已写入，数据库已有 3 条 LIKE/FAVORITE 记录。
+
+### 5.6 ApiFox 记录
+
+项目：`轻享图文 API`；环境：`本地`，baseUrl `http://localhost:8080/qingxiang_war_exploded`（IDEA exploded；cargo 则是 `http://127.0.0.1:18080/qingxiang`）；根目录：`接口`。
+登录后从 `data.csrfToken` 取 token，写接口加 `X-CSRF-Token`；Cookie 由 ApiFox 自动保存。
+
+| 目录 | 数量 | 接口 |
+|---|---|---|
+| 公共前置 | 2 | `POST reader 登录`、`POST creator 登录` |
+| C-点赞收藏 | 8 | 点赞成功 / 重复点赞 / 取消 / 重复取消；收藏成功 / 重复收藏 / 取消 / 重复取消 |
+| C-权限与异常 | 4 | 未登录点赞 401、未登录收藏 401、不存在文章点赞 404、不存在文章收藏 404 |
+| C-我的收藏 | 2 | 我的收藏、取消后收藏列表 |
+| C-详情互动 | 2 | 点赞后详情、收藏后详情 |
+| C-通知验证 | 1 | creator 通知列表 |
+
+| 用例 | 接口 | 账号 | 预期 | 截图 | 结果 |
+|---|---|---|---|---|---|
+| P2-API-01 | `PUT /articles/4/like` | reader | 200，`liked=true`，计数 +1 | `p2-api-like-200.png` | PASS |
+| P2-API-02 | 再次 `PUT /articles/4/like` | reader | 200，计数不变 | `p2-api-like-idempotent.png` | PASS |
+| P2-API-03 | 连续两次 `DELETE /articles/4/like` | reader | 200，`liked=false`，计数回退且不为负 | `p2-api-like-cancel-idempotent.png` | PASS |
+| P2-API-04 | `PUT /articles/4/favorite` | reader | 200，`favorited=true`，计数 +1 | `p2-api-favorite-200.png` | PASS |
+| P2-API-05 | 再次 `PUT /articles/4/favorite` | reader | 200，计数不变 | `p2-api-favorite-idempotent.png` | PASS |
+| P2-API-06 | 连续两次 `DELETE /articles/4/favorite` | reader | 200，`favorited=false`，计数回退 | `p2-api-favorite-cancel-idempotent.png` | PASS |
+| P2-API-07 | 未登录点赞 / 收藏 | 匿名 | 401 | `p2-api-401.png` | PASS |
+| P2-API-08 | 点赞 / 收藏不存在文章 | reader | 404 | `p2-api-404.png` | PASS |
+| P2-API-09 | `GET /me/favorites` | reader | 200，返回收藏卡片 | `p2-api-favorites.png` | PASS |
+| P2-API-10 | 取消收藏后 `GET /me/favorites` | reader | 列表不再出现该文章 | `p2-api-favorites-after-cancel.png` | PASS |
+| P2-API-11 | 点赞后 `GET /articles/4` | reader | `liked=true` | `p2-api-detail-liked.png` | PASS |
+| P2-API-12 | `GET /notifications` | creator | 出现 LIKE / FAVORITE 通知 | `p2-db-notification.png` | BLOCKED：A 接口 404；DB 已验证 |
+
+> 通知表实测：`receiver_id=2`（creator）、`actor_id=3`（reader）、`target_id=4`，已有 `LIKE` / `FAVORITE` 记录。
+
+### 5.7 下一步
+
+- 通知列表 API 是 A 的待办；P6 联调时再跑 `/api/v1/notifications`。
+- P2 其余用例已通过，截图已保存；提交 P2 后把 hash 发给 AI，补进开发文档第 10 章。
 
 ## 6. P3：评论 / 回复 / 治理（待开始）
 

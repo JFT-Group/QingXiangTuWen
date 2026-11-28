@@ -154,6 +154,15 @@
 
 > 详细请求 / 响应、错误码在 P2–P4 实现时补齐；接口文档第 10–13 章为单一来源。
 
+#### P2 响应示例
+
+```json
+PUT /articles/4/like      -> {"liked": true, "likeCount": 13}
+DELETE /articles/4/like   -> {"liked": false, "likeCount": 12}
+PUT /articles/4/favorite  -> {"favorited": true, "favoriteCount": 4}
+GET /me/favorites         -> {"list": [], "total": 0, "page": 1, "size": 10}
+```
+
 ### 4.2 权限与归属
 
 - 登录校验：`/api/v1/articles/**` 被登录拦截器整段放行，关注流与写接口必须在 Controller / Service 显式校验 `CurrentUser`，未登录 401。
@@ -180,6 +189,8 @@
 | Util | `SensitiveWordFilter` | 本地敏感词表，命中拒绝 |
 | Controller | `InteractionApiController`、`CommentApiController`、`FollowApiController`、`FeedbackApiController` | JSON API |
 | Page | `FollowingPageController`、`UserProfilePageController`、`FavoritesPageController`、`AdminCommentPageController` | JSP 页面 |
+
+> P2 已实现：`ArticleLike`、`ArticleFavorite`、`ArticleCountService`、`InteractionService`、`InteractionQueryService`、`InteractionApiController`；其余在 P3/P4 实现。
 
 ### 5.2 关键流程（设计）
 
@@ -250,39 +261,65 @@
 
 测试类清单：`PermissionAspectTest`(3)、`LoginUserTest`(3)、`ApiWriteAuthInterceptorTest`(3)、`ArticleMapperIntegrationTest`(4)、`ArticleServiceTest`(11)、`AuthServiceTest`(9)、`CategoryServiceTest`(10)、`FileStorageServiceTest`(6)、`ArticleStateMachineTest`(8)、`CoverColorUtilTest`(5)、`CsrfUtilTest`(4)、`HtmlSanitizerTest`(6)、`MediaUtilTest`(4)、`PasswordUtilTest`(3)。
 
-### 7.2 C 模块测试计划
+### 7.2 C 模块测试（P2 已完成）
 
-| 测试类（计划） | 重点 | 阶段 |
-|---|---|---|
-| `InteractionServiceTest` | 重复点赞 / 收藏、计数回退、通知、非已发布 404 | P2 |
-| `CommentServiceTest` | 层级、字数、敏感词、三种删除权限、计数、通知 | P3 |
-| `FollowServiceTest` | 关注自己、重复关注、计数、取关、关注流 | P4 |
-| `FeedbackServiceTest` | 幂等、只影响当前用户 | P4 |
-| `SensitiveWordFilterTest` | 命中 / 未命中 / 空白 | P3 |
-| `SocialMapperIntegrationTest` | 评论列表 2 次查询、粉丝 / 收藏 join | P3 / P4 |
+| 测试类 | 用例 | 重点 | 结果 |
+|---|---|---|---|
+| `InteractionServiceTest` | 10 | 重复点赞 / 收藏、计数回退、通知、404 | PASS |
+| `InteractionQueryServiceTest` | 2 | 详情 `liked/favorited` 回填 | PASS |
+| `ArticleLikeMapperIntegrationTest` | 2 | `INSERT IGNORE` + 唯一键幂等 | PASS |
+| `ArticleCountServiceTest` | 2 | 计数 +1 / -1 与回滚 | PASS |
+| `CommentServiceTest` | — | 层级、敏感词、三种删除权限、计数、通知 | P3 计划 |
+| `FollowServiceTest` | — | 关注自己、重复关注、计数、取关、关注流 | P4 计划 |
 
-目标：C 至少 5–6 个测试类、25+ 用例；项目总量满足开发规范“测试类 ≥12、用例 ≥45”。
+全量：18 个测试类、95 个用例，失败 0、错误 0。
 
 ### 7.3 发现的问题
 
 | 问题 | 根因 | 处理 | 回归 |
 |---|---|---|---|
-| 测试启动时 `log4j:ERROR ... \logs\qingxiang.log` | `log4j.properties` 使用绝对根路径，本机无 `\logs` 目录 | 仅告警，不影响测试结果；P0 记录，后续如需可改相对路径 | 79 个用例仍全绿 |
+| 测试启动时 `log4j:ERROR ... \logs\qingxiang.log` | `log4j.properties` 使用绝对根路径，本机无 `\logs` 目录 | 仅告警，不影响测试结果；P0 记录，后续如需可改相对路径 | 95 个用例仍全绿 |
 | `pom.xml` 本地改动 | lombok 从 1.18.34 调到 1.18.48，另有 1 行空行 | 按成员 C 决定保留；提交时在说明中记录，不混入业务逻辑 | 编译与测试通过 |
+| `GET /api/v1/notifications` 返回 404 | A 的通知列表 Controller 尚未实现 | P2 改用 `notification` 表查询验证；P6 再和 A 联调 | 表中已有 LIKE / FAVORITE 记录 |
 
-### 7.4 ApiFox 证据计划（P2 起执行）
+### 7.4 ApiFox 项目结构与证据（P2）
 
-- 集合文件：`docs/apifox/qingxiang-api.postman_collection.json`。
-- 截图目录：`docs/screenshots/c/`，命名 `pX-api-<场景>.png`。
-- 必截场景：
-  - 集合目录；每个接口 200 成功响应；
-  - 连续两次点赞 / 收藏、连续两次取消（幂等计数对比）；
-  - 空评论 / 超长 / 敏感词 400；
-  - 匿名写 401；非审核者访问治理 403；不存在文章 / 评论 404；
-  - 关注自己 400；关注流前后对比；减少推荐前后对比；
-  - 评论治理隐藏 / 恢复后的计数与操作日志；
-  - 通知列表出现点赞 / 收藏 / 评论 / 回复 / 关注记录。
-- 截图要求：能看清方法、URL、HTTP 状态码、请求体、响应体；不暴露 Cookie / CSRF / 真实密码。
+- 项目名：`轻享图文 API`
+- 环境：`本地`，baseUrl `http://localhost:8080/qingxiang_war_exploded`（IDEA exploded；cargo 部署则是 `http://127.0.0.1:18080/qingxiang`）
+- 根目录：`接口`
+- 集合导出：`docs/apifox/qingxiang-api.postman_collection.json`
+- 登录后从响应 `data.csrfToken` 取 token；所有 `PUT/DELETE` 请求加 Header `X-CSRF-Token: {{csrfToken}}`，否则 403。Cookie 由 ApiFox 自动保存。
+
+| 目录 | 接口名（方法 + 名称） |
+|---|---|
+| 公共前置 (2) | `POST reader 登录`、`POST creator 登录` |
+| C-点赞收藏 (8) | `PUT 阅读者-点赞成功`、`PUT 阅读者-重复点赞`、`DELETE 阅读者-取消点赞`、`DELETE 阅读者-重复取消点赞`、`PUT 阅读者-收藏成功`、`PUT 阅读者-重复收藏`、`DELETE 阅读者-取消收藏`、`DELETE 阅读者-重复取消收藏` |
+| C-权限与异常 (4) | `未登录-点赞 401`、`未登录-收藏 401`、`不存在文章-点赞 404`、`不存在文章-收藏 404` |
+| C-我的收藏 (2) | `GET 阅读者-我的收藏`、`GET 阅读者-取消后收藏列表` |
+| C-详情互动 (2) | `GET 阅读者-点赞后详情`、`GET 阅读者-收藏后详情` |
+| C-通知验证 (1) | `GET creator-通知列表` |
+
+> A 的 `/api/v1/notifications` 实测 404（Controller 未实现）；P2 通知验证改用 `notification` 表查询，P6 再联调 A 的接口。
+
+截图统一放 `docs/screenshots/c/`，命名：
+
+| 截图 | 对应场景 |
+|---|---|
+| `p2-api-like-200.png` | 点赞成功 |
+| `p2-api-like-idempotent.png` | 重复点赞，计数不变 |
+| `p2-api-like-cancel-idempotent.png` | 连续取消点赞 |
+| `p2-api-favorite-200.png` | 收藏成功 |
+| `p2-api-favorite-idempotent.png` | 重复收藏，计数不变 |
+| `p2-api-favorite-cancel-idempotent.png` | 连续取消收藏 |
+| `p2-api-401.png` | 未登录点赞 / 收藏 |
+| `p2-api-404.png` | 不存在文章 |
+| `p2-api-favorites.png` | 我的收藏 |
+| `p2-api-favorites-after-cancel.png` | 取消后收藏列表 |
+| `p2-api-detail-liked.png` | 详情 `liked=true` |
+| `p2-db-notification.png` | DB 查询 notification，确认 LIKE / FAVORITE |
+
+最低要求：`like-200`、`like-idempotent`、`like-cancel-idempotent`、`favorite-200`、`favorite-idempotent`、`401`、`404`、`favorites` 共 8 张；其余可选。
+截图要求：能看清方法、URL、HTTP 状态码、请求体、响应体；不暴露 Cookie / CSRF / 真实密码。
 
 ### 7.5 P1 数据库验证
 
@@ -321,9 +358,9 @@
 | # | 契约 | 推荐方案（P0 采用） | 状态 |
 |---|---|---|---|
 | 1 | 关注流查询 | B 的 `ArticleQueryService` 增加 `feedByAuthors(authorIds, page, size, sort)`；C 先查关注 id | 待 P3 落地验证 |
-| 2 | 我的收藏文章卡片 | B 增加 `cardsByIds(articleIds)`；C 按收藏时间排序 | 待 P2/P3 落地验证 |
+| 2 | 我的收藏文章卡片 | B 增加 `cardsByIds(articleIds)`；C 按收藏时间排序 | P2 已接入 |
 | 3 | 减少推荐过滤 | B 的 `feed` 增加 `currentUserId`，用 `NOT EXISTS reader_feedback` 排除 | 待 P3/P4 落地验证 |
-| 4 | 详情互动状态 | B 的 `ArticleService.detail` 调 C 的 `InteractionQueryService.fillState(vo, viewerId)`；B 增加 `authorIdOf(articleId)` | 待 P2/P3 落地验证 |
+| 4 | 详情互动状态 | B 的 `ArticleService.detail` 调 C 的 `InteractionQueryService.fillState(vo, viewerId)`；B 增加 `authorIdOf(articleId)` | P2 已接入（liked/favorited），authorIdOf 待 P3 |
 | 5 | `/api/v1/users/**` 匿名访问 | 按接口文档“公开”，A 放行 GET；写接口仍 401 | 待 A 确认落地 |
 | 6 | 粉丝 / 关注列表用户信息 | C 自有只读 XML join `sys_user`，A review | 待 A review |
 
@@ -336,6 +373,8 @@
 | 日期 | 对方 | 接口 / 事项 | 结果 |
 |---|---|---|---|
 | 2026-11-27 | A/B | 6 个契约方向确认 | 可以配合，具体落地在 P2–P4 验证 |
+| 2026-11-28 | B | `cardsByIds` 与 `ArticleService.detail` 回填 `liked/favorited` | 已接入，待 ApiFox 验证 |
+| 2026-11-28 | A | `GET /api/v1/notifications` | 404，A 未实现；`notification` 表已确认 LIKE / FAVORITE |
 
 ## 9. AI 使用记录
 
@@ -343,14 +382,16 @@
 
 | 阶段 | 主要用途 | 结论 |
 |---|---|---|
-| P0 | 评分表拆解、契约设计、基线记录 | 已形成 19 项评分点对照与 6 个契约决策 |
+| P0 | 需求边界、契约设计、基线记录 | 需求与 6 个契约完成；评分对照表按决定移除 |
+| P2 | 点赞 / 收藏、计数、通知、B 侧接入 | 代码与 95 用例完成；ApiFox 11/12 通过 |
 
 ## 10. 增量记录
 
 | 日期 | 增量 | 表 / 接口 / 页面 | 测试 | Commit |
 |---|---|---|---|---|
 | 2026-11-27 | P0：需求用例、契约确认、文档骨架 | 无代码 / SQL；仅文档 | 基线 79 用例全绿 | `7941a49`（pom 单独提交 `0320869`） |
-| 2026-11-28 | P1：社交库表与设计图 | 5 张表；ER + 分层 + 4 张流程图 | 脚本执行 2 次 + EXPLAIN + 79 用例回归 | 待提交 |
+| 2026-11-28 | P1：社交库表与设计图 | 5 张表；ER + 分层 + 4 张流程图 | 脚本执行 2 次 + EXPLAIN + 79 用例回归 | `1aecdab` |
+| 2026-11-28 | P2：点赞 / 收藏闭环 | `PUT/DELETE like`、`favorite`、`GET /me/favorites`；详情状态回填 | 95 用例全绿；ApiFox 11/12 通过，通知 API 待 A | 待提交 |
 
 ## 11. 自评与答辩
 
@@ -379,7 +420,7 @@
 
 ## 12. 附录
 
-- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`。
+- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`；P1 提交 `1aecdab`。
 - 环境：Apache Maven 3.9.6；JDK 17.0.18；MySQL 9.3.0；Tomcat 9 + cargo，`http://127.0.0.1:18080/qingxiang/`。
 - 数据库：`qingxiang` 现有 4 个用户、8 篇文章；已发布文章 id `4/3/2`，可用于互动测试。
 - 演示账号：`reviewer / creator / reader`，密码均为 `123456`。

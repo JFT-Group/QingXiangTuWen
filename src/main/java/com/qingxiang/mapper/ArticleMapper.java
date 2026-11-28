@@ -22,6 +22,9 @@ public interface ArticleMapper extends BaseMapper<Article> {
 
     IPage<ArticleCardVO> selectMine(IPage<ArticleCardVO> page, @Param("q") ArticleQuery query);
 
+    /** 按 id 批量取已发布文章卡片；C 的我的收藏使用 */
+    List<ArticleCardVO> selectCardsByIds(@Param("ids") List<Long> ids);
+
     IPage<ReviewItemVO> selectReviewQueue(IPage<ReviewItemVO> page,
                                           @Param("q") ArticleQuery query,
                                           @Param("categoryIds") List<Long> categoryIds);

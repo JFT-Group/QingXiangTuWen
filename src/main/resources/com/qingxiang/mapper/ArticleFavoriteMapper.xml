@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingxiang.mapper.ArticleFavoriteMapper">
+
+    <!-- 幂等插入：唯一键冲突时影响行数为 0 -->
+    <insert id="insertIgnore">
+        INSERT IGNORE INTO article_favorite (user_id, article_id, create_time)
+        VALUES (#{userId}, #{articleId}, NOW())
+    </insert>
+
+    <!-- 取消收藏：返回实际删除行数 -->
+    <delete id="deleteByUserAndArticle">
+        DELETE FROM article_favorite
+        WHERE user_id = #{userId} AND article_id = #{articleId}
+    </delete>
+
+    <!-- 当前用户是否已收藏：0 / 1 -->
+    <select id="countByUserAndArticle" resultType="int">
+        SELECT COUNT(*) FROM article_favorite
+        WHERE user_id = #{userId} AND article_id = #{articleId}
+    </select>
+</mapper>

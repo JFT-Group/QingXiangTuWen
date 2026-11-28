@@ -25,11 +25,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * 文章业务层单元测试；P2 起注入 C 的详情互动回填 mock。
+ */
 class ArticleServiceTest {
 
     private ArticleMapper mapper;
     private CategoryService categoryService;
     private OperationLogService logService;
+    private InteractionQueryService interactionQueryService;
     private ArticleService service;
 
     private final LoginUser author = new LoginUser(2L, "creator", "创作者", 2L, "CREATOR", 0,
@@ -40,7 +44,8 @@ class ArticleServiceTest {
         mapper = mock(ArticleMapper.class);
         categoryService = mock(CategoryService.class);
         logService = mock(OperationLogService.class);
-        service = new ArticleService(mapper, categoryService, logService);
+        interactionQueryService = mock(InteractionQueryService.class);
+        service = new ArticleService(mapper, categoryService, logService, interactionQueryService);
     }
 
     @Test

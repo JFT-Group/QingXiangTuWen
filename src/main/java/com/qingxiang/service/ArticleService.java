@@ -36,13 +36,17 @@ public class ArticleService {
     private final ArticleMapper articleMapper;
     private final CategoryService categoryService;
     private final OperationLogService operationLogService;
+    private final InteractionQueryService interactionQueryService;
 
+    /** 注入文章 Mapper、分类、日志与 C 的详情互动回填 */
     public ArticleService(ArticleMapper articleMapper,
                           CategoryService categoryService,
-                          OperationLogService operationLogService) {
+                          OperationLogService operationLogService,
+                          InteractionQueryService interactionQueryService) {
         this.articleMapper = articleMapper;
         this.categoryService = categoryService;
         this.operationLogService = operationLogService;
+        this.interactionQueryService = interactionQueryService;
     }
 
     public PageResult<ArticleCardVO> feed(ArticleQuery query) {
@@ -89,6 +93,7 @@ public class ArticleService {
         return counts;
     }
 
+    /** 详情：可见性校验后，交 C 回填 liked / favorited */
     public ArticleDetailVO detail(Long id, LoginUser viewer) {
         ArticleDetailVO detail = articleMapper.selectDetail(id);
         if (detail == null) {
@@ -100,7 +105,9 @@ public class ArticleService {
         if (status != ArticleStatus.PUBLISHED && !author && !reviewer) {
             throw new BusinessException(404, "内容不存在或已删除");
         }
-        return normalizeDetail(detail, author || reviewer);
+        ArticleDetailVO result = normalizeDetail(detail, author || reviewer);
+        interactionQueryService.fillState(result, viewer == null ? null : viewer.getId());
+        return result;
     }
 
     public ArticleDetailVO publishedDetail(Long id) {
@@ -119,6 +126,14 @@ public class ArticleService {
         Page<ArticleCardVO> p = new Page<>(query.getPage(), query.getSize());
         articleMapper.selectFeed(p, query, null);
         return PageResult.of(p);
+    }
+
+    /** 按 id 批量取已发布文章卡片；C 的我的收藏使用 */
+    public List<ArticleCardVO> cardsByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return articleMapper.selectCardsByIds(ids);
     }
 
     public boolean isPublished(Long id) {

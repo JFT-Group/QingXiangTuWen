@@ -5,6 +5,8 @@ import com.qingxiang.dto.PageResult;
 import com.qingxiang.vo.ArticleCardVO;
 import com.qingxiang.vo.ArticleDetailVO;
 
+import java.util.List;
+
 /**
  * B 向 C 暴露的只读查询契约：C 不直接依赖 B 的 Mapper / 实体。
  */
@@ -15,6 +17,9 @@ public interface ArticleQueryService {
     ArticleDetailVO publishedDetail(Long id);
 
     PageResult<ArticleCardVO> publishedByAuthor(Long authorId, int page, int size);
+
+    /** 按 id 批量取已发布文章卡片；返回顺序不保证，调用方自行排序。 */
+    List<ArticleCardVO> cardsByIds(List<Long> ids);
 
     boolean isPublished(Long id);
 }

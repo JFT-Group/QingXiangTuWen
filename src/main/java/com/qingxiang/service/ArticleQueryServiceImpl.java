@@ -6,6 +6,8 @@ import com.qingxiang.vo.ArticleCardVO;
 import com.qingxiang.vo.ArticleDetailVO;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * C 模块的只读入口。单独实现接口，避免 ArticleService 被 JDK 动态代理后
  * 无法按具体类型注入（A 的 @EnableAspectJAutoProxy 默认 JDK 代理）。
@@ -32,6 +34,12 @@ public class ArticleQueryServiceImpl implements ArticleQueryService {
     @Override
     public PageResult<ArticleCardVO> publishedByAuthor(Long authorId, int page, int size) {
         return articleService.publishedByAuthor(authorId, page, size);
+    }
+
+    /** C 我的收藏：按 id 批量取已发布卡片 */
+    @Override
+    public List<ArticleCardVO> cardsByIds(List<Long> ids) {
+        return articleService.cardsByIds(ids);
     }
 
     @Override

@@ -77,6 +77,18 @@
         </choose>
     </select>
 
+    <!-- C 我的收藏：按 id 批量取已发布卡片 -->
+    <select id="selectCardsByIds" resultType="com.qingxiang.vo.ArticleCardVO">
+        SELECT <include refid="cardColumns"/>
+        FROM article a
+        JOIN sys_user u ON u.id = a.author_id AND u.deleted = 0
+        LEFT JOIN category c ON c.id = a.category_id
+        WHERE a.deleted = 0
+          AND a.status = 2
+          AND a.id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
     <select id="selectMine" resultType="com.qingxiang.vo.ArticleCardVO">
         SELECT <include refid="cardColumns"/>
         FROM article a
