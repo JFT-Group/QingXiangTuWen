@@ -5,7 +5,7 @@
 | 成员 | 成员 C |
 | 负责模块 | 互动、关注与分发 |
 | 分支 | `feat/c-login` |
-| 文档版本 | v0.4（P3 评论与治理） |
+| 文档版本 | v0.5（P4 关注与分发） |
 | 最后更新 | 2026-11-28 |
 
 > P0 只完成评分点拆解、契约确认、基线记录与文档骨架；业务代码、SQL 从 P1 开始。
@@ -200,7 +200,8 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 | Page | `FollowingPageController`、`UserProfilePageController`、`FavoritesPageController`、`AdminCommentPageController` | JSP 页面 |
 
 > P2 已实现：`ArticleLike`、`ArticleFavorite`、`ArticleCountService`、`InteractionService`、`InteractionQueryService`、`InteractionApiController`。
-> P3 已实现：`Comment`、`CommentMapper`、`CommentService`、`SensitiveWordFilter`、`CommentApiController`；关注与反馈在 P4。
+> P3 已实现：`Comment`、`CommentMapper`、`CommentService`、`SensitiveWordFilter`、`CommentApiController`。
+> P4 已实现：`UserFollow`、`ReaderFeedback`、`FollowService`、`FeedbackService`、`FollowApiController`、`FeedbackApiController`；页面在 P5。
 
 ### 5.2 关键流程（设计）
 
@@ -282,9 +283,11 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 | `CommentServiceTest` | 16 | 字数、敏感词、层级、三种删除权限、计数、通知、治理 | PASS |
 | `CommentMapperIntegrationTest` | 3 | 一级分页 + 批量回复、治理筛选、连带删除 | PASS |
 | `SensitiveWordFilterTest` | 4 | 命中 / 空白 / 绕过 | PASS |
-| `FollowServiceTest` | — | 关注自己、重复关注、计数、取关、关注流 | P4 计划 |
+| `FollowServiceTest` | 8 | 关注自己、目标不存在、幂等、计数、通知、关注流 | PASS |
+| `FeedbackServiceTest` | 3 | 已发布校验、减少推荐、取消 | PASS |
+| `UserFollowMapperIntegrationTest` | 2 | 唯一键幂等、粉丝/关注 join、计数 | PASS |
 
-全量：21 个测试类、119 个用例，失败 0、错误 0。
+全量：24 个测试类、132 个用例，失败 0、错误 0。
 
 ### 7.3 发现的问题
 
@@ -358,6 +361,21 @@ C-通知验证 (1)
 
 执行结果：8/8 截图完成；C1=16，R1=18；创建、回复、列表、400、403、404、隐藏/恢复、DB 通知均通过。
 
+#### P4 ApiFox 最小证据（8 张）
+
+| 截图 | 场景 |
+|---|---|
+| `p4-api-follow-200.png` | 关注成功 |
+| `p4-api-follow-idempotent.png` | 重复关注，粉丝数不变 |
+| `p4-api-follow-self-400.png` | 关注自己 400 |
+| `p4-api-following-feed.png` | 关注流只出已关注作者 |
+| `p4-api-unfollow.png` | 取关后计数/关注流变化 |
+| `p4-api-profile.png` | 作者主页 followed / 粉丝数 |
+| `p4-api-feedback.png` | 减少推荐后信息流过滤 |
+| `p4-db-notification-follow.png` | DB 确认 FOLLOW 通知 |
+
+执行结果：8/8 截图完成；F0=0，关注、重复关注、关注自己 400、关注流、取关、作者主页、减少推荐、FOLLOW 通知均通过。
+
 ### 7.5 P1 数据库验证
 
 | 检查 | 结果 |
@@ -414,6 +432,9 @@ C-通知验证 (1)
 | 2026-11-28 | B | `cardsByIds` 与 `ArticleService.detail` 回填 `liked/favorited` | 已接入，待 ApiFox 验证 |
 | 2026-11-28 | A | `GET /api/v1/notifications` | 404，A 未实现；`notification` 表已确认 LIKE / FAVORITE |
 | 2026-11-28 | B | `authorIdOf(articleId)` | P3 已接入，删除评论时校验文章作者 |
+| 2026-11-28 | B | `feedByAuthors(authorIds,page,size,sort)` | P4 已接入，关注流 |
+| 2026-11-28 | B | `ArticleQuery.excludeFeedbackUserId` + `NOT EXISTS reader_feedback` | P4 已接入，减少推荐过滤 |
+| 2026-11-28 | A | `/api/v1/users/**` 公开 | P4 已放行；写接口仍显式 401 |
 
 ## 9. AI 使用记录
 
@@ -424,6 +445,7 @@ C-通知验证 (1)
 | P0 | 需求边界、契约设计、基线记录 | 需求与 6 个契约完成；评分对照表按决定移除 |
 | P2 | 点赞 / 收藏、计数、通知、B 侧接入 | 代码与 95 用例完成；ApiFox 11/12 通过 |
 | P3 | 评论、回复、治理、敏感词、日志 | 代码与 119 用例完成；ApiFox 8/8 通过 |
+| P4 | 关注、粉丝、作者主页、关注流、减少推荐 | 代码与 132 用例完成；ApiFox 8/8 通过 |
 
 ## 10. 增量记录
 
@@ -432,7 +454,8 @@ C-通知验证 (1)
 | 2026-11-27 | P0：需求用例、契约确认、文档骨架 | 无代码 / SQL；仅文档 | 基线 79 用例全绿 | `7941a49`（pom 单独提交 `0320869`） |
 | 2026-11-28 | P1：社交库表与设计图 | 5 张表；ER + 分层 + 4 张流程图 | 脚本执行 2 次 + EXPLAIN + 79 用例回归 | `1aecdab` |
 | 2026-11-28 | P2：点赞 / 收藏闭环 | `PUT/DELETE like`、`favorite`、`GET /me/favorites`；详情状态回填 | 95 用例全绿；ApiFox 11/12 通过，通知 API 待 A | `4c14271` |
-| 2026-11-28 | P3：评论 / 回复 / 治理 | `GET/POST /articles/{id}/comments`、`DELETE /comments/{id}`、`/admin/comments` | 119 用例全绿；ApiFox 8/8 通过 | 待提交 |
+| 2026-11-28 | P3：评论 / 回复 / 治理 | `GET/POST /articles/{id}/comments`、`DELETE /comments/{id}`、`/admin/comments` | 119 用例全绿；ApiFox 8/8 通过 | `4aa3eca` |
+| 2026-11-28 | P4：关注 / 粉丝 / 关注流 / 减少推荐 | `users/{id}/follow`、`followers`、`following`、`users/{id}`、`articles/following`、`feedback` | 132 用例全绿；ApiFox 8/8 通过 | 待提交 |
 
 ## 11. 自评与答辩
 
@@ -461,7 +484,7 @@ C-通知验证 (1)
 
 ## 12. 附录
 
-- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`；P1 提交 `1aecdab`；P2 提交 `4c14271`。
+- 分支：`feat/c-login`（当前无上游）；基线 commit：`bbfbafa`；P0 文档提交 `7941a49`，pom 提交 `0320869`；P1 提交 `1aecdab`；P2 提交 `4c14271`；P3 提交 `4aa3eca`。
 - 环境：Apache Maven 3.9.6；JDK 17.0.18；MySQL 9.3.0；Tomcat 9 + cargo，`http://127.0.0.1:18080/qingxiang/`。
 - 数据库：`qingxiang` 现有 4 个用户、8 篇文章；已发布文章 id `4/3/2`，可用于互动测试。
 - 演示账号：`reviewer / creator / reader`，密码均为 `123456`。

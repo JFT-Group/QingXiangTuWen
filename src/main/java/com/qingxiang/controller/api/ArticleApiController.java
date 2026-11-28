@@ -53,6 +53,10 @@ public class ArticleApiController {
         query.setSort(sort);
         query.setPage(page == null ? 1 : page);
         query.setSize(size == null ? 10 : size);
+        LoginUser viewer = CurrentUser.get();
+        if (viewer != null) {
+            query.setExcludeFeedbackUserId(viewer.getId());
+        }
         return Result.ok(articleService.feed(query));
     }
 

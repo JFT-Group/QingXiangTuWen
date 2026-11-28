@@ -14,6 +14,12 @@ public class ArticleQuery {
 
     private Long authorId;
 
+    /** 关注流：只查这些作者的文章 */
+    private java.util.List<Long> authorIds;
+
+    /** 减少推荐：排除该用户 reader_feedback 中的文章 */
+    private Long excludeFeedbackUserId;
+
     /** latest / oldest；白名单在服务层收敛。 */
     private String sort = "latest";
 

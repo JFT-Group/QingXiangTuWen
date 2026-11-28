@@ -55,6 +55,7 @@ public class SpringMvcConfig implements WebMvcConfigurer {
                         "/api/v1/auth/login",
                         "/api/v1/auth/register",
                         "/api/v1/articles/**",
+                        "/api/v1/users/**",
                         "/api/v1/categories/**",
                         "/api/v1/files/**");
 

@@ -14,6 +14,9 @@ public interface ArticleQueryService {
 
     PageResult<ArticleCardVO> feed(ArticleQuery query);
 
+    /** C 关注流：按作者 id 查已发布文章 */
+    PageResult<ArticleCardVO> feedByAuthors(List<Long> authorIds, int page, int size, String sort);
+
     ArticleDetailVO publishedDetail(Long id);
 
     PageResult<ArticleCardVO> publishedByAuthor(Long authorId, int page, int size);

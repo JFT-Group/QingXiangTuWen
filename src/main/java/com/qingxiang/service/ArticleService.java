@@ -61,6 +61,22 @@ public class ArticleService {
         return PageResult.of(page);
     }
 
+    /** C 关注流：按作者 id 批量查已发布文章 */
+    public PageResult<ArticleCardVO> feedByAuthors(List<Long> authorIds, int page, int size, String sort) {
+        if (authorIds == null || authorIds.isEmpty()) {
+            return PageResult.empty(page, size);
+        }
+        ArticleQuery query = new ArticleQuery();
+        query.setAuthorIds(authorIds);
+        query.setSort(sort);
+        query.setPage(page);
+        query.setSize(size);
+        prepareQuery(query);
+        Page<ArticleCardVO> pageObj = new Page<>(query.getPage(), query.getSize());
+        articleMapper.selectFeed(pageObj, query, null);
+        return PageResult.of(pageObj);
+    }
+
     public PageResult<ArticleCardVO> mine(Long authorId, ArticleQuery query) {
         prepareQuery(query);
         ArticleStatus status = ArticleStatus.parse(query.getStatus());

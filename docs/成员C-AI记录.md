@@ -17,8 +17,8 @@
 | P0 | 需求边界、契约、基线、文档骨架 | 已完成 | 文档 `7941a49`，pom `0320869` |
 | P1 | 5 张社交表、E-R 图、流程图 | 已完成 | `1aecdab` |
 | P2 | 点赞 / 收藏闭环 | 已完成（通知 API 待 A） | `4c14271` |
-| P3 | 评论 / 回复 / 评论治理 | 已完成，待提交 | — |
-| P4 | 关注 / 粉丝 / 关注流 / 减少推荐 | 待开始 | — |
+| P3 | 评论 / 回复 / 评论治理 | 已完成 | `4aa3eca` |
+| P4 | 关注 / 粉丝 / 关注流 / 减少推荐 | 已完成，待提交 | — |
 | P5 | 页面与联调 | 待开始 | — |
 | P6 | 全量测试、ApiFox、答辩材料 | 待开始 | — |
 
@@ -266,15 +266,72 @@
 
 ### 6.7 下一步
 
-- 用户提交 P3，把 hash 发我，补进开发文档第 10 章和本记录。
-- 然后进入 P4：关注、粉丝、作者主页、关注流、减少推荐。
+- P3 已提交 `4aa3eca`。
+- 进入 P4：关注、粉丝、作者主页、关注流、减少推荐。
 
-## 7. P4：关注 / 分发（待开始）
+## 7. P4：关注 / 分发
 
-> 重点：关注自己 400、重复关注幂等、关注流只出已发布、减少推荐只影响当前账号。
+### 7.1 我让 AI 做什么
+
+- 关注 / 取关、粉丝与关注列表、作者主页、作者文章、关注流。
+- 减少推荐 / 恢复推荐，只影响当前账号。
+- 关注计数原子更新，被关注者收到 FOLLOW 通知，自己关注自己不通知。
+- 关注流只出已关注作者的已发布文章。
+- B 增加 `feedByAuthors`、`excludeFeedbackUserId`；A 放行 `/api/v1/users/**`。
+
+### 7.2 确认的决策
+
+- 关注流：B 提供 `feedByAuthors(authorIds,page,size,sort)`，C 先查关注 id。
+- 减少推荐：B 的 `ArticleQuery` 增加 `excludeFeedbackUserId`，SQL 用 `NOT EXISTS reader_feedback`。
+- 用户信息：C 自有只读 SQL join `sys_user`；关注目标校验用 A 的 `UserService`。
+- `/api/v1/users/**` 公开，A 加入登录拦截器放行；写接口仍显式 401。
+
+### 7.3 AI 给了什么
+
+- `UserFollow`、`ReaderFeedback` 实体。
+- `UserFollowMapper`、`ReaderFeedbackMapper` + XML。
+- `FollowService`、`FeedbackService`。
+- `FollowApiController`、`FeedbackApiController`。
+- `UserSummaryVO`、`UserProfileVO`、`FollowStateVO`、`FeedbackRequest`。
+- B 侧 `feedByAuthors`、`ArticleQuery` 两个字段、`selectFeed` 过滤。
+- A 侧拦截器放行 `/api/v1/users/**`。
+- 测试：`FollowServiceTest` 8、`FeedbackServiceTest` 3、`UserFollowMapperIntegrationTest` 2。
+
+### 7.4 遇到的问题与解决
+
+| 问题 | 怎么解决 |
+|---|---|
+| 粉丝列表 `followed` 测试预期写错：`followed` 表示“访问者是否关注列表里的人”，不是“列表里的人是否关注访问者” | 修正测试断言；关注列表再验证 `followed=true` |
+| 关注流需要跨 `article` 表查询 | B 增加 `feedByAuthors`，C 只传关注 id |
+| 减少推荐需要影响发现流 | B 的 `selectFeed` 加 `NOT EXISTS reader_feedback`，发现流入口放当前用户 id |
+| `users/**` 原来被登录拦截器拦住 | A 放行该前缀；C 写接口仍显式 401 |
+
+### 7.5 怎么验证
+
+- `mvn -B clean test`：24 个测试类、132 个用例，失败 0、错误 0。
+- 关注自己 400、重复关注计数不变、取关计数回退、关注流空/非空、作者主页文章数、减少推荐已发布校验。
+- ApiFox 8/8 完成：F0=0；关注、重复关注、关注自己 400、关注流、取关、作者主页、减少推荐、FOLLOW 通知 DB 均通过。
+
+### 7.6 P4 ApiFox 最小证据（8 张）
+
+| 截图 | 场景 |
+|---|---|
+| `p4-api-follow-200.png` | 关注成功 |
+| `p4-api-follow-idempotent.png` | 重复关注，粉丝数不变 |
+| `p4-api-follow-self-400.png` | 关注自己 400 |
+| `p4-api-following-feed.png` | 关注流只出已关注作者 |
+| `p4-api-unfollow.png` | 取关后计数/关注流变化 |
+| `p4-api-profile.png` | 作者主页 followed / 粉丝数 |
+| `p4-api-feedback.png` | 减少推荐后信息流过滤 |
+| `p4-db-notification-follow.png` | DB 确认 FOLLOW 通知 |
+
+### 7.7 下一步
+
+- 用户提交 P4，把 hash 发我补进文档。
+- 然后进入 P5：详情互动区、作者主页、关注流、我的收藏、评论治理页面。
 
 ## 8. P5：页面与联调（待开始）
-
+![img.png](screenshots/c/img.png)
 > 重点：详情互动区、作者主页、关注流、我的收藏、评论治理页；三档截图。
 
 ## 9. P6：测试与答辩（待开始）

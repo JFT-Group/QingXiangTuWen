@@ -48,6 +48,16 @@
         <if test="q.authorId != null">
             AND a.author_id = #{q.authorId}
         </if>
+        <if test="q.authorIds != null">
+            AND a.author_id IN
+            <foreach collection="q.authorIds" item="aid" open="(" separator="," close=")">#{aid}</foreach>
+        </if>
+        <if test="q.excludeFeedbackUserId != null">
+            AND NOT EXISTS (
+                SELECT 1 FROM reader_feedback rf
+                WHERE rf.user_id = #{q.excludeFeedbackUserId} AND rf.article_id = a.id
+            )
+        </if>
         <if test="categoryIds != null and categoryIds.size() > 0">
             AND a.category_id IN
             <foreach collection="categoryIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>

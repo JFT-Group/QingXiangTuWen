@@ -38,6 +38,10 @@ public class DiscoverPageController {
         query.setSort(sort);
         query.setPage(page == null ? 1 : page);
         query.setSize(24);
+        com.qingxiang.dto.LoginUser viewer = com.qingxiang.util.CurrentUser.get();
+        if (viewer != null) {
+            query.setExcludeFeedbackUserId(viewer.getId());
+        }
 
         model.addAttribute("articles", articleService.feed(query));
         model.addAttribute("categories", categoryService.tree(false));

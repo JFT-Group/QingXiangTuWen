@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingxiang.mapper.ReaderFeedbackMapper">
+
+    <!-- 减少推荐：唯一键兜底，重复提交返回 0 -->
+    <insert id="insertIgnore">
+        INSERT IGNORE INTO reader_feedback (user_id, article_id)
+        VALUES (#{userId}, #{articleId})
+    </insert>
+
+    <!-- 取消减少推荐 -->
+    <delete id="deleteByUserAndArticle">
+        DELETE FROM reader_feedback
+        WHERE user_id = #{userId} AND article_id = #{articleId}
+    </delete>
+
+    <!-- 是否已减少推荐 -->
+    <select id="countByUserAndArticle" resultType="int">
+        SELECT COUNT(*) FROM reader_feedback
+        WHERE user_id = #{userId} AND article_id = #{articleId}
+    </select>
+</mapper>

@@ -26,6 +26,12 @@ public class ArticleQueryServiceImpl implements ArticleQueryService {
         return articleService.feed(query);
     }
 
+    /** C 关注流：按作者 id 查已发布文章 */
+    @Override
+    public PageResult<ArticleCardVO> feedByAuthors(List<Long> authorIds, int page, int size, String sort) {
+        return articleService.feedByAuthors(authorIds, page, size, sort);
+    }
+
     @Override
     public ArticleDetailVO publishedDetail(Long id) {
         return articleService.publishedDetail(id);
