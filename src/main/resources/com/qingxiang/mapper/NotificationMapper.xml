@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingxiang.mapper.NotificationMapper">
+
+    <!-- 通知列表：关联触发人；评论通知额外查出所属文章 -->
+    <select id="selectPageByReceiver" resultType="com.qingxiang.vo.NotificationVO">
+        SELECT n.id,
+               n.actor_id,
+               a.nickname AS actor_name,
+               a.avatar_url AS actor_avatar,
+               n.type,
+               n.target_type,
+               n.target_id,
+               n.content,
+               n.is_read,
+               n.create_time,
+               CASE n.target_type
+                   WHEN 'ARTICLE' THEN n.target_id
+                   WHEN 'COMMENT' THEN COALESCE(
+                       (SELECT c.article_id FROM comment c WHERE c.id = n.target_id), 0)
+                   ELSE 0
+               END AS related_article_id
+        FROM notification n
+        LEFT JOIN sys_user a ON a.id = n.actor_id
+        WHERE n.receiver_id = #{receiverId}
+        <if test="unreadOnly">
+            AND n.is_read = 0
+        </if>
+        <if test="type != null and type != ''">
+            AND n.type = #{type}
+        </if>
+        ORDER BY n.create_time DESC, n.id DESC
+    </select>
+
+    <!-- 未读数 -->
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM notification
+        WHERE receiver_id = #{receiverId} AND is_read = 0
+    </select>
+
+    <!-- 单条已读：只允许操作自己的通知 -->
+    <update id="markRead">
+        UPDATE notification SET is_read = 1
+        WHERE id = #{id} AND receiver_id = #{receiverId}
+    </update>
+
+    <!-- 全部已读 -->
+    <update id="markAllRead">
+        UPDATE notification SET is_read = 1
+        WHERE receiver_id = #{receiverId} AND is_read = 0
+    </update>
+</mapper>

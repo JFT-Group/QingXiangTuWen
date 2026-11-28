@@ -56,18 +56,18 @@
             </section>
 
             <section class="stats" aria-label="账号数据">
-                <div class="stat">
+                <a class="stat" href="${ctx}/users/${user.id}?tab=followers">
                     <strong>${user.followerCount}</strong>
                     <span>粉丝</span>
-                </div>
-                <div class="stat">
+                </a>
+                <a class="stat" href="${ctx}/users/${user.id}?tab=following">
                     <strong>${user.followingCount}</strong>
                     <span>关注</span>
-                </div>
-                <div class="stat">
+                </a>
+                <a class="stat" href="${ctx}/notifications">
                     <strong>${account.unreadCount}</strong>
                     <span>未读通知</span>
-                </div>
+                </a>
             </section>
 
             <section class="panel" id="profile-edit-panel" aria-labelledby="profile-edit-title" hidden>
