@@ -74,11 +74,13 @@
                     ${fn:escapeXml(fn:substring(article.authorName, 0, 1))}
                 </div>
                 <a class="detail-author-name" href="${ctx}/users/${article.authorId}"><c:out value="${article.authorName}"/></a>
-                <button class="detail-follow ${article.followedAuthor ? 'is-followed' : ''}" id="detail-follow"
-                        type="button" data-follow-author="${article.authorId}"
-                        aria-pressed="${article.followedAuthor}">
-                    ${article.followedAuthor ? '已关注' : '关注'}
-                </button>
+                <c:if test="${empty loginUser or article.authorId != loginUser.id}">
+                    <button class="detail-follow ${article.followedAuthor ? 'is-followed' : ''}" id="detail-follow"
+                            type="button" data-follow-author="${article.authorId}"
+                            aria-pressed="${article.followedAuthor}">
+                        ${article.followedAuthor ? '已关注' : '关注'}
+                    </button>
+                </c:if>
             </div>
 
             <h1 class="detail-title"><c:out value="${article.title}"/></h1>

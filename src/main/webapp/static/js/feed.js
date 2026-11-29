@@ -1,6 +1,8 @@
 (function () {
     "use strict";
 
+    const currentUserId = document.body.dataset.userId || "";
+
     const feed = document.getElementById("feed");
     const skeleton = document.getElementById("feed-skeleton");
     const searchInput = document.getElementById("global-search");
@@ -307,6 +309,8 @@
         }
         const follow = document.getElementById("detail-follow");
         if (follow) {
+            const isSelf = currentUserId && String(a.authorId) === currentUserId;
+            follow.hidden = isSelf;
             follow.dataset.followAuthor = a.authorId || "";
             follow.classList.toggle("is-followed", !!a.followedAuthor);
             follow.textContent = a.followedAuthor ? "已关注" : "关注";
