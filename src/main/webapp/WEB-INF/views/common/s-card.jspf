@@ -36,3 +36,4 @@
         <button class="s-card-remove" type="button" data-favorite-remove="${a.id}">取消收藏</button>
     </c:if>
 </article>
+<%@ page pageEncoding="UTF-8" %>
