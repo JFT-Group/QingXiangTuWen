@@ -38,7 +38,7 @@
     position: relative;
 }
 
-.s-card-remove {
+.qx-app .s-card-remove {
     position: absolute;
     top: 8px;
     right: 8px;
@@ -55,8 +55,8 @@
     transition: opacity .18s ease;
 }
 
-.s-card:hover .s-card-remove,
-.s-card-remove:focus-visible {
+.qx-app .s-card:hover .s-card-remove,
+.qx-app .s-card-remove:focus-visible {
     opacity: 1;
 }
 
@@ -132,7 +132,7 @@
     font-size: 12px;
 }
 
-.s-follow-btn {
+.qx-app .s-follow-btn {
     flex: 0 0 auto;
     height: 36px;
     padding: 0 20px;
@@ -323,7 +323,7 @@
     font-size: 12px;
 }
 
-.s-danger {
+.qx-app .s-danger {
     color: #ff2442;
 }
 
@@ -354,7 +354,7 @@
     color: #666;
 }
 
-.s-card-more {
+.qx-app .s-card-more {
     position: absolute;
     top: 8px;
     left: 8px;
@@ -372,8 +372,8 @@
     transition: opacity .18s ease;
 }
 
-.feed-card:hover .s-card-more,
-.s-card-more:focus-visible {
+.qx-app .feed-card:hover .s-card-more,
+.qx-app .s-card-more:focus-visible {
     opacity: 1;
 }
 
@@ -622,16 +622,16 @@
         gap: 18px;
     }
 
-    .s-follow-btn {
+    .qx-app .s-follow-btn {
         height: 32px;
         padding: 0 14px;
     }
 
-    .s-card-remove {
+    .qx-app .s-card-remove {
         opacity: 1;
     }
 
-    .s-card-more {
+    .qx-app .s-card-more {
         opacity: 1;
     }
 
@@ -649,7 +649,7 @@
         flex-basis: calc(100% - 78px);
     }
 
-    .s-follow-btn {
+    .qx-app .s-follow-btn {
         margin-left: 78px;
     }
 
