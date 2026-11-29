@@ -357,7 +357,7 @@
 
 ### 8.4 怎么验证
 
-- `mvn -B clean test`：25 个测试类、141 个用例全绿（新增 `NotificationServiceTest` 9 个）。
+- `mvn -B clean test`：25 个测试类、143 个用例全绿（新增 `NotificationServiceTest` 9 个）。
 - 成员 C 已在浏览器实际走查前端页面，确认无问题；P5 不再单独截图。
 
 ### 8.5 P5 前端走查（替代截图）
@@ -373,8 +373,8 @@
 
 ### 8.6 下一步
 
-- 提交 P5 与通知代改两个 commit，推到 `feat/c-login`。
-- 把两个 hash 发我补进文档，再进入 P6 收口。
+- P5 与通知代改已提交并推送到 `feat/c-login`：`a4250f2`、`1d6ca2f`。
+- 进入 P6：全量回归、ApiFox 通知接口证据、A review、合并 `main`、答辩材料。
 
 ### 8.7 P5 走查修正与通知代改
 
@@ -398,7 +398,7 @@
 
 **怎么验证**
 
-- `mvn -B clean test`：25 个测试类、141 个用例全绿。
+- `mvn -B clean test`：25 个测试类、143 个用例全绿。
 - 用户重启后走查：`/me` 三个数字均可点；粉丝/关注列表可见头像、`@username · ID`；未读通知页可看列表并全部已读。
 
 **提交边界**
@@ -406,6 +406,17 @@
 - P5 修正随 `feat(c)` 提交；`me.jsp` 在说明里请 A review。
 - 通知读取单独提交：`feat(a): 补通知读取接口与未读页面（C 代改，A review）`。
 
-## 9. P6：测试与答辩（待开始）
+## 9. P6：评审修复、测试与答辩
+
+### 9.1 Issue #2 评审修复（2026-11-29）
+
+- A 在 GitHub Issue #2 提出 4 个必修问题，C 逐条修复：
+  - `s-card.jspf` 末尾补 `pageEncoding`，修复「取消收藏」「未分类」乱码。
+  - `social.css` 给 `.s-card-remove`、`.s-card-more`、`.s-follow-btn`、`.s-danger` 加 `.qx-app` 前缀，恢复白字 / 12px 和红色关注按钮。
+  - `InteractionQueryServiceImpl` 注入 `UserFollowMapper`，详情回填 `followedAuthor`；补「已关注」「自己看自己」用例。
+  - 详情页用 `c:if`、发现弹层用 `data-user-id` 判断，自己文章不显示关注按钮。
+- 顺手修：`sql/03_social.sql` 重跑说明、`following.jsp` 去掉无用的 `follow.js`、文档补收藏 `total` 说明。
+- 验证：`mvn -B clean test` 25 个测试类、143 个用例全绿；按 issue 清单浏览器走查，4 张截图见开发文档 7.4。
+- 未改：`b.css`、`pom.xml`（lombok 1.18.48 保留，本机 JDK17 需要）。
 
 > 重点：全量测试、ApiFox 全量证据、5 分钟演示、遗留问题。
