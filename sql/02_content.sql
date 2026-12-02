@@ -23,10 +23,11 @@ CREATE TABLE category (
     sort        INT          NOT NULL DEFAULT 0,
     status      TINYINT      NOT NULL DEFAULT 1 COMMENT '1 启用 / 0 停用',
     deleted     TINYINT      NOT NULL DEFAULT 0,
+    active_name VARCHAR(30)  GENERATED ALWAYS AS (IF(deleted = 0, name, NULL)) STORED,
     create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_category_parent_name (parent_id, name),
+    UNIQUE KEY uk_category_parent_active_name (parent_id, active_name),
     KEY idx_category_parent_sort (parent_id, sort, id),
     KEY idx_category_status (status, deleted)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '多级分类';

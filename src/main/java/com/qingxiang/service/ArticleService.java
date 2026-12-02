@@ -28,7 +28,7 @@ import java.util.Map;
 
 /**
  * 文章本体：创建草稿、编辑、提交/撤回、删除、信息流与详情。
- * 审核动作在 ReviewActionService；状态并发由 Mapper 的条件更新兜底。
+ * 审核动作由 ReviewService 编排、ReviewActionService 执行；状态并发由 Mapper 的条件更新兜底。
  */
 @Service
 public class ArticleService {

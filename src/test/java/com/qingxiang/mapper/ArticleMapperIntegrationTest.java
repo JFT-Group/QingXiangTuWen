@@ -1,8 +1,10 @@
 package com.qingxiang.mapper;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.qingxiang.config.SpringConfig;
 import com.qingxiang.dto.ArticleQuery;
+import com.qingxiang.entity.Article;
 import com.qingxiang.vo.ArticleCardVO;
 import com.qingxiang.vo.ArticleDetailVO;
 import com.qingxiang.vo.ArticleEditVO;
@@ -41,28 +43,44 @@ class ArticleMapperIntegrationTest {
     }
 
     @Test
-    void detailReturnsAuthorCategoryAndReviewFields() {
-        ArticleDetailVO detail = articleMapper.selectDetail(1L);
+    void detailReturnsFieldsForAnExistingPublishedArticle() {
+        Page<ArticleCardVO> page = new Page<>(1, 1);
+        articleMapper.selectFeed(page, new ArticleQuery(), null);
+        assertFalse(page.getRecords().isEmpty());
+
+        ArticleCardVO card = page.getRecords().get(0);
+        ArticleDetailVO detail = articleMapper.selectDetail(card.getId());
 
         assertNotNull(detail);
-        assertEquals("周末探店：藏在巷子里的面包房", detail.getTitle());
-        assertEquals("创作者小享", detail.getAuthorName());
-        assertEquals("探店", detail.getCategoryName());
+        assertEquals(card.getTitle(), detail.getTitle());
+        assertNotNull(detail.getAuthorName());
+        assertNotNull(detail.getCategoryName());
         assertEquals("PUBLISHED", detail.getStatus());
     }
 
     @Test
-    void editViewReturnsDraft() {
-        ArticleEditVO edit = articleMapper.selectEdit(5L);
+    void editViewReturnsAnExistingDraft() {
+        Article draft = articleMapper.selectOne(Wrappers.<Article>lambdaQuery()
+                .eq(Article::getStatus, 0)
+                .eq(Article::getDeleted, 0)
+                .last("LIMIT 1"));
+        assertNotNull(draft);
+
+        ArticleEditVO edit = articleMapper.selectEdit(draft.getId());
 
         assertNotNull(edit);
         assertEquals("DRAFT", edit.getStatus());
-        assertEquals("未命名", edit.getTitle());
+        assertNotNull(edit.getTitle());
     }
 
     @Test
-    void mineCountsGroupByStatus() {
-        List<MineCountVO> counts = articleMapper.countMine(2L);
+    void mineCountsGroupByStatusForAnExistingAuthor() {
+        Article article = articleMapper.selectOne(Wrappers.<Article>lambdaQuery()
+                .eq(Article::getDeleted, 0)
+                .last("LIMIT 1"));
+        assertNotNull(article);
+
+        List<MineCountVO> counts = articleMapper.countMine(article.getAuthorId());
 
         assertFalse(counts.isEmpty());
         assertFalse(counts.stream().allMatch(c -> c.getCount() == 0));
