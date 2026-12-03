@@ -1516,10 +1516,17 @@
 
 .review-toolbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.review-toolbar-row {
+    display: flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 10px;
+    width: 100%;
+    min-width: 0;
 }
 
 .review-toolbar .qx-search {
@@ -1537,10 +1544,23 @@
 
 .review-filter {
     height: 34px;
-    padding: 0 28px 0 10px;
+    padding: 0 24px 0 10px;
     border: 0;
     border-radius: var(--radius-pill);
     background: #fff;
+    font-size: 12px;
+}
+
+.review-toolbar-row .review-filter {
+    flex: 0 1 96px;
+    min-width: 72px;
+    max-width: 110px;
+}
+
+.review-toolbar-row .qx-btn {
+    flex: 0 0 auto;
+    height: 32px;
+    padding: 0 10px;
     font-size: 12px;
 }
 

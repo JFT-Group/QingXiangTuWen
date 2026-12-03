@@ -25,33 +25,35 @@
         <div class="review-shell" id="review-root" data-selected="${selectedId}">
             <section class="review-list-panel" aria-label="待审核列表">
                 <div class="review-list-head">
-                    <h1>待审核 <span class="muted" style="font-size:13px">${queue.total}</span></h1>
+                    <h1>待审核 <span class="muted" style="font-size:13px" id="review-total">${queue.total}</span></h1>
                     <a class="qx-icon-btn" href="${ctx}/admin/reviews" title="刷新" aria-label="刷新">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-undo"/></svg>
                     </a>
                 </div>
 
-                <form class="review-toolbar" method="get" action="${ctx}/admin/reviews">
+                                <form class="review-toolbar" method="get" action="${ctx}/admin/reviews" id="review-form">
                     <div class="qx-search">
-                        <input type="search" name="keyword" value="${fn:escapeXml(keyword)}"
-                               placeholder="标题或作者" aria-label="搜索待审内容">
+                        <input type="search" name="keyword" id="review-keyword" value="${fn:escapeXml(keyword)}"
+                               placeholder="标题或作者" aria-label="搜索待审内容" autocomplete="off">
                         <button type="submit" aria-label="搜索">
                             <svg class="icon icon-xs" aria-hidden="true"><use href="#i-search"/></svg>
                         </button>
                     </div>
-                    <select class="review-filter" name="categoryId" id="review-category" aria-label="按分类筛选">
-                            <option value="">全部分类</option>
-                            <c:forEach var="opt" items="${categoryOptions}">
-                                <option value="${opt.id}" ${categoryId == opt.id ? 'selected' : ''}>
-                                    <c:forEach begin="1" end="${opt.level - 1}">&nbsp;&nbsp;</c:forEach><c:out value="${opt.name}"/>
-                                </option>
-                            </c:forEach>
-                        </select>
-                    <label class="qx-icon-btn" title="全选" aria-label="全选">
-                        <input type="checkbox" id="check-all" style="accent-color:var(--brand)">
-                    </label>
-                    <button class="qx-btn qx-btn-fill" type="button" id="batch-approve" disabled>批量通过</button>
-                    <button class="qx-btn qx-btn-fill" type="button" id="batch-reject" disabled>批量驳回</button>
+                    <div class="review-toolbar-row">
+    <select class="review-filter" name="categoryId" id="review-category" aria-label="按分类筛选">
+                                <option value="">全部分类</option>
+                                <c:forEach var="opt" items="${categoryOptions}">
+                                    <option value="${opt.id}" ${categoryId == opt.id ? 'selected' : ''}>
+                                        <c:forEach begin="1" end="${opt.level - 1}">&nbsp;&nbsp;</c:forEach><c:out value="${opt.name}"/>
+                                    </option>
+                                </c:forEach>
+                            </select>
+                        <label class="qx-icon-btn" title="全选" aria-label="全选">
+                            <input type="checkbox" id="check-all" style="accent-color:var(--brand)">
+                        </label>
+                        <button class="qx-btn qx-btn-fill" type="button" id="batch-approve" disabled>批量通过</button>
+                        <button class="qx-btn qx-btn-fill" type="button" id="batch-reject" disabled>批量驳回</button>
+                    </div>
                 </form>
 
                 <div id="batch-failures"></div>
