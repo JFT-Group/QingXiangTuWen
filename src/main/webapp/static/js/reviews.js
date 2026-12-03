@@ -215,24 +215,25 @@
     }
 
     function handleBatchResult(result) {
-        const message = "成功 " + result.successCount + " 条，失败 " + result.failCount + " 条";
-        QX.toast(message, result.failCount ? "error" : undefined);
-        failures.innerHTML = "";
-        if (result.failCount > 0) {
-            const box = document.createElement("div");
-            box.className = "batch-failures";
-            box.innerHTML = result.failures.map(function (f) {
-                return '<div>#' + QX.escape(f.id) + " " + QX.escape(f.message) + '</div>';
-            }).join("");
-            failures.appendChild(box);
-            const failedIds = new Set(result.failures.map((f) => Number(f.id)));
-            const done = selectedIds().filter((id) => !failedIds.has(id));
-            removeItems(done);
+        const failed = result.failures || [];
+        if (!failed.length) {
+            QX.toast("已处理 " + result.successCount + " 条");
         } else {
-            removeItems(selectedIds());
+            const first = failed[0] || {};
+            const more = failed.length > 1 ? "（共 " + failed.length + " 条失败）" : "";
+            QX.toast("成功 " + result.successCount + " 条，" + (first.message || "部分失败") + more, "error");
+        }
+        failures.innerHTML = "";
+        const done = selectedIds().filter(function (id) {
+            return !failed.some(function (f) { return Number(f.id) === id; });
+        });
+        removeItems(done);
+        if (!failed.length) {
             detail.innerHTML = '<div class="review-placeholder">已全部处理</div>';
+            currentId = null;
         }
         syncSelection();
+        syncUrl();
     }
 
     function removeItems(ids) {
