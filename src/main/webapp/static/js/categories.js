@@ -218,7 +218,7 @@
             }
             dialog.close();
             QX.toast("已保存");
-            setTimeout(() => location.reload(), 250);
+            await refreshRows(false);
         } catch (e) {
             QX.toast(e.message || "保存失败", "error");
         } finally {
@@ -279,7 +279,8 @@
                     method: "PUT",
                     body: {status: enabled ? "DISABLED" : "ENABLED"}
                 });
-                location.reload();
+                QX.toast(enabled ? "已停用" : "已启用");
+                await refreshRows(false);
             } catch (err) {
                 QX.toast(err.message || "操作失败", "error");
                 button.disabled = false;
@@ -299,7 +300,7 @@
             try {
                 await QX.api(QX.ctx + "/api/v1/admin/categories/" + id, {method: "DELETE"});
                 QX.toast("已删除");
-                setTimeout(() => location.reload(), 250);
+                await refreshRows(false);
             } catch (err) {
                 QX.toast(err.message || "删除失败", "error");
                 button.disabled = false;
