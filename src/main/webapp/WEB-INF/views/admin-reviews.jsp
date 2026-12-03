@@ -39,19 +39,14 @@
                             <svg class="icon icon-xs" aria-hidden="true"><use href="#i-search"/></svg>
                         </button>
                     </div>
-                    <select class="review-filter" name="categoryId" aria-label="按分类筛选">
-                        <option value="">全部分类</option>
-                        <c:forEach var="root" items="${categories}">
-                            <option value="${root.id}" ${categoryId == root.id ? 'selected' : ''}>
-                                <c:out value="${root.name}"/>
-                            </option>
-                            <c:forEach var="child" items="${root.children}">
-                                <option value="${child.id}" ${categoryId == child.id ? 'selected' : ''}>
-                                    &nbsp;&nbsp;<c:out value="${child.name}"/>
+                    <select class="review-filter" name="categoryId" id="review-category" aria-label="按分类筛选">
+                            <option value="">全部分类</option>
+                            <c:forEach var="opt" items="${categoryOptions}">
+                                <option value="${opt.id}" ${categoryId == opt.id ? 'selected' : ''}>
+                                    <c:forEach begin="1" end="${opt.level - 1}">&nbsp;&nbsp;</c:forEach><c:out value="${opt.name}"/>
                                 </option>
                             </c:forEach>
-                        </c:forEach>
-                    </select>
+                        </select>
                     <label class="qx-icon-btn" title="全选" aria-label="全选">
                         <input type="checkbox" id="check-all" style="accent-color:var(--brand)">
                     </label>

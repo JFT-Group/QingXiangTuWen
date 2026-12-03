@@ -66,10 +66,12 @@
                             <td class="cat-count">${row.sort}</td>
                             <td>
                                 <div class="cat-actions">
-                                    <button class="qx-icon-btn" type="button" data-act="add"
-                                            title="新增子分类" aria-label="新增子分类">
-                                        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
-                                    </button>
+                                    <c:if test="${row.level < 5}">
+                                        <button class="qx-icon-btn" type="button" data-act="add"
+                                                title="新增子分类" aria-label="新增子分类">
+                                            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
+                                        </button>
+                                    </c:if>
                                     <button class="qx-icon-btn" type="button" data-act="edit"
                                             title="编辑" aria-label="编辑">
                                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"/></svg>

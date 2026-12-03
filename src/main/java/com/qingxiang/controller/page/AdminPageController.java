@@ -40,7 +40,9 @@ public class AdminPageController {
         query.setPage(1);
         query.setSize(30);
         model.addAttribute("queue", reviewService.queue(query));
-        model.addAttribute("categories", categoryService.tree(true));
+        java.util.List<com.qingxiang.vo.CategoryTreeVO> options = new java.util.ArrayList<>();
+        flatten(categoryService.tree(true), options);
+        model.addAttribute("categoryOptions", options);
         model.addAttribute("selectedId", id);
         model.addAttribute("keyword", keyword == null ? "" : keyword);
         model.addAttribute("categoryId", categoryId);

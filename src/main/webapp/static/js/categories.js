@@ -238,6 +238,10 @@
         const id = row.dataset.id;
         const act = button.dataset.act;
         if (act === "add") {
+            if (Number(row.dataset.level) >= 5) {
+                QX.toast("分类最多 5 级", "error");
+                return;
+            }
             openCreate(id);
             return;
         }
