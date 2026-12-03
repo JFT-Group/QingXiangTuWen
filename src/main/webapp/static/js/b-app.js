@@ -153,6 +153,200 @@
         window.location.href = ctx + path;
     }
 
+    /* ---------------- 下拉选择：固定高度 + 内部滚动 ---------------- */
+    const pickerInstances = new WeakMap();
+
+    function trimAsciiSpaces(text) {
+        return String(text == null ? "" : text).replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "");
+    }
+
+    function plainLabel(text) {
+        return String(text == null ? "" : text).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function initPicker(select) {
+        if (!select || select.dataset.qxPicker === "on" || select.multiple) {
+            return;
+        }
+        select.dataset.qxPicker = "on";
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "qx-picker-trigger" + (select.className ? " " + select.className : "");
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+        if (select.getAttribute("aria-label")) {
+            trigger.setAttribute("aria-label", select.getAttribute("aria-label"));
+        }
+        const label = document.createElement("span");
+        label.className = "qx-picker-label";
+        trigger.appendChild(label);
+
+        const popup = document.createElement("div");
+        popup.className = "qx-picker-popup";
+        popup.setAttribute("role", "listbox");
+        popup.hidden = true;
+
+        select.classList.add("qx-picker-native");
+        select.insertAdjacentElement("afterend", trigger);
+        (select.closest("dialog") || document.body).appendChild(popup);
+
+        function options() {
+            return Array.from(select.options).filter(function (opt) {
+                return !opt.hidden;
+            });
+        }
+
+        function syncLabel() {
+            const selected = select.options[select.selectedIndex];
+            label.textContent = plainLabel(selected ? selected.textContent : "");
+            trigger.title = label.textContent;
+        }
+
+        function sync() {
+            trigger.disabled = select.disabled;
+            trigger.classList.toggle("is-disabled", select.disabled);
+            syncLabel();
+            if (!popup.hidden) {
+                renderItems();
+                position();
+            }
+        }
+
+        function renderItems() {
+            popup.innerHTML = "";
+            options().forEach(function (opt) {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "qx-picker-option" + (opt.value === select.value ? " is-selected" : "");
+                item.setAttribute("role", "option");
+                item.setAttribute("aria-selected", opt.value === select.value ? "true" : "false");
+                item.textContent = trimAsciiSpaces(opt.textContent);
+                item.disabled = opt.disabled;
+                item.addEventListener("click", function () {
+                    choose(opt.value);
+                });
+                popup.appendChild(item);
+            });
+        }
+
+        function position() {
+            const rect = trigger.getBoundingClientRect();
+            const width = Math.max(160, rect.width);
+            popup.style.width = width + "px";
+            popup.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + "px";
+            const height = Math.min(240, popup.scrollHeight + 12);
+            const below = window.innerHeight - rect.bottom;
+            if (below < height + 12 && rect.top > below) {
+                popup.style.top = Math.max(8, rect.top - height - 6) + "px";
+            } else {
+                popup.style.top = (rect.bottom + 6) + "px";
+            }
+        }
+
+        function open() {
+            if (select.disabled) {
+                return;
+            }
+            renderItems();
+            popup.hidden = false;
+            trigger.setAttribute("aria-expanded", "true");
+            position();
+            const current = popup.querySelector(".is-selected") || popup.querySelector(".qx-picker-option");
+            if (current) {
+                current.focus({preventScroll: true});
+            }
+        }
+
+        function close() {
+            if (popup.hidden) {
+                return;
+            }
+            popup.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+        }
+
+        function choose(value) {
+            if (select.value !== value) {
+                select.value = value;
+                select.dispatchEvent(new Event("change", {bubbles: true}));
+            }
+            syncLabel();
+            close();
+            trigger.focus();
+        }
+
+        trigger.addEventListener("click", function () {
+            if (popup.hidden) {
+                open();
+            } else {
+                close();
+            }
+        });
+
+        trigger.addEventListener("keydown", function (event) {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                open();
+            }
+        });
+
+        popup.addEventListener("keydown", function (event) {
+            const items = Array.from(popup.querySelectorAll(".qx-picker-option"));
+            const index = items.indexOf(document.activeElement);
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                (items[Math.min(index + 1, items.length - 1)] || items[0]).focus();
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                (items[Math.max(index - 1, 0)] || items[0]).focus();
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                close();
+                trigger.focus();
+            }
+        });
+
+        select.addEventListener("change", syncLabel);
+        new MutationObserver(sync).observe(select, {attributes: true, attributeFilter: ["disabled"]});
+
+        document.addEventListener("pointerdown", function (event) {
+            if (popup.hidden) {
+                return;
+            }
+            if (popup.contains(event.target) || trigger.contains(event.target)) {
+                return;
+            }
+            close();
+        });
+        window.addEventListener("resize", close);
+        window.addEventListener("scroll", close, true);
+
+        pickerInstances.set(select, {sync: sync, close: close});
+        sync();
+    }
+
+    function enhanceSelects(root) {
+        (root || document).querySelectorAll("select").forEach(initPicker);
+    }
+
+    function syncSelect(select) {
+        const instance = pickerInstances.get(select);
+        if (instance) {
+            instance.sync();
+        } else {
+            initPicker(select);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+            enhanceSelects(document);
+        });
+    } else {
+        enhanceSelects(document);
+    }
+
     window.QX = {
         ctx,
         csrf,
@@ -166,6 +360,8 @@
         toast,
         confirm,
         go,
-        palette
+        palette,
+        enhanceSelects,
+        syncSelect
     };
 })();
