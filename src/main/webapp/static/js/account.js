@@ -48,13 +48,14 @@
                 return;
             }
             avatarTrigger.disabled = true;
+            const overlay = QX.busy("正在上传头像…");
             try {
                 const data = new FormData();
                 data.append("file", file);
-                const uploaded = await QX.api(QX.ctx + "/api/v1/files/avatar", {
-                    method: "POST",
-                    body: data
-                });
+                const uploaded = await QX.upload(QX.ctx + "/api/v1/files/avatar", data,
+                    function (ratio) {
+                        overlay.progress(ratio);
+                    });
                 const user = await QX.api(QX.ctx + "/api/v1/me/profile", {
                     method: "PUT",
                     body: {avatarUrl: uploaded.url}
@@ -64,6 +65,7 @@
             } catch (e) {
                 QX.toast(e.message || "头像上传失败", "error");
             } finally {
+                overlay.done();
                 avatarTrigger.disabled = false;
                 avatarInput.value = "";
             }

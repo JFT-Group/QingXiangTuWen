@@ -131,13 +131,21 @@
         const remaining = mediaType === "VIDEO" ? 1 : 9 - mediaUrls.length;
         const list = Array.from(files).slice(0, Math.max(remaining, 0));
         mediaPick.disabled = true;
+        const overlay = QX.busy(mediaType === "VIDEO" ? "正在上传视频…" : "正在上传图片…");
         try {
-            for (const file of list) {
+            for (let index = 0; index < list.length; index++) {
+                const file = list[index];
                 const form = new FormData();
                 form.append("file", file);
                 const kind = mediaType === "VIDEO" ? "video" : "image";
-                const result = await QX.api(QX.ctx + "/api/v1/files/media?kind=" + kind,
-                    {method: "POST", body: form});
+                overlay.text((mediaType === "VIDEO" ? "正在上传视频…" : "正在上传图片…")
+                    + (list.length > 1 ? " " + (index + 1) + "/" + list.length : "")
+                    + "（" + file.name + "）");
+                overlay.progress(0);
+                const result = await QX.upload(QX.ctx + "/api/v1/files/media?kind=" + kind, form,
+                    function (ratio) {
+                        overlay.progress(ratio);
+                    });
                 if (mediaType === "VIDEO") {
                     mediaUrls = [result.url];
                 } else {
@@ -157,6 +165,7 @@
         } catch (e) {
             QX.toast(e.message || "上传失败", "error");
         } finally {
+            overlay.done();
             syncMediaUi();
             mediaInput.value = "";
         }
@@ -227,6 +236,10 @@
         busy = true;
         saveButton.disabled = true;
         submitButton.disabled = true;
+        let overlay = null;
+        if (!silent) {
+            overlay = QX.busy("正在保存…");
+        }
         const payload = {
             title: title.value,
             content: content.innerHTML,
@@ -266,6 +279,9 @@
             busy = false;
             saveButton.disabled = false;
             submitButton.disabled = false;
+            if (overlay) {
+                overlay.done();
+            }
         }
     }
 
@@ -288,6 +304,7 @@
         busy = true;
         submitButton.disabled = true;
         saveButton.disabled = true;
+        const overlay = QX.busy("正在提交审核…");
         try {
             await QX.api(QX.ctx + "/api/v1/articles/" + id + "/submit", {method: "POST"});
             QX.toast("已提交审核");
@@ -299,6 +316,7 @@
             busy = false;
             submitButton.disabled = false;
             saveButton.disabled = false;
+            overlay.done();
         }
     }
 

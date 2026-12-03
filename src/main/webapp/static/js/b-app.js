@@ -153,6 +153,84 @@
         window.location.href = ctx + path;
     }
 
+    /* ---------------- 长操作遮罩 / 上传进度 ---------------- */
+    let busyNode = null;
+
+    function busy(text) {
+        if (!busyNode) {
+            busyNode = document.createElement("div");
+            busyNode.className = "qx-busy";
+            busyNode.innerHTML = '<div class="qx-busy-card">'
+                + '<span class="qx-spinner" aria-hidden="true"></span>'
+                + '<span class="qx-busy-text"></span>'
+                + '<span class="qx-busy-sub"></span>'
+                + '</div>';
+            busyNode.setAttribute("role", "status");
+            busyNode.setAttribute("aria-live", "polite");
+            document.body.appendChild(busyNode);
+        }
+        const textNode = busyNode.querySelector(".qx-busy-text");
+        const subNode = busyNode.querySelector(".qx-busy-sub");
+        textNode.textContent = text || "处理中…";
+        subNode.textContent = "";
+        busyNode.classList.add("is-show");
+        let finished = false;
+        return {
+            text: function (value) {
+                textNode.textContent = value || "处理中…";
+            },
+            progress: function (ratio) {
+                subNode.textContent = ratio == null ? "" : Math.round(Math.max(0, Math.min(1, ratio)) * 100) + "%";
+            },
+            done: function () {
+                if (finished) {
+                    return;
+                }
+                finished = true;
+                busyNode.classList.remove("is-show");
+                subNode.textContent = "";
+            }
+        };
+    }
+
+    function upload(path, form, onProgress) {
+        return new Promise(function (resolve, reject) {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", path);
+            xhr.withCredentials = true;
+            xhr.setRequestHeader("Accept", "application/json");
+            if (csrf) {
+                xhr.setRequestHeader("X-CSRF-Token", csrf);
+            }
+            if (xhr.upload && typeof onProgress === "function") {
+                xhr.upload.addEventListener("progress", function (event) {
+                    if (event.lengthComputable) {
+                        onProgress(event.loaded / event.total);
+                    }
+                });
+            }
+            xhr.addEventListener("load", function () {
+                let payload;
+                try {
+                    payload = JSON.parse(xhr.responseText || "{}");
+                } catch (e) {
+                    payload = {};
+                }
+                if (xhr.status >= 200 && xhr.status < 300 && payload.code === 200) {
+                    resolve(payload.data);
+                } else {
+                    const error = new Error(payload.message || "上传失败");
+                    error.code = payload.code || xhr.status;
+                    reject(error);
+                }
+            });
+            xhr.addEventListener("error", function () {
+                reject(new Error("网络中断，上传失败"));
+            });
+            xhr.send(form);
+        });
+    }
+
     /* ---------------- 下拉选择：固定高度 + 内部滚动 ---------------- */
     const pickerInstances = new WeakMap();
 
@@ -361,6 +439,8 @@
         confirm,
         go,
         palette,
+        busy,
+        upload,
         enhanceSelects,
         syncSelect
     };
