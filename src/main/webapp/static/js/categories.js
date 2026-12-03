@@ -264,6 +264,15 @@
         }
         if (act === "status") {
             const enabled = row.dataset.status === "ENABLED";
+            if (enabled) {
+                const ok = await QX.confirm("停用后前台不再展示该分类，已发布内容仍会保留。确定停用？", {
+                    title: "停用分类？",
+                    confirmText: "停用"
+                });
+                if (!ok) {
+                    return;
+                }
+            }
             button.disabled = true;
             try {
                 await QX.api(QX.ctx + "/api/v1/admin/categories/" + id + "/status", {
