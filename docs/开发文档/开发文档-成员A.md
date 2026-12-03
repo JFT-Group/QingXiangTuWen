@@ -301,4 +301,4 @@ erDiagram
 - SQL：`sql/01_core.sql`、`sql/04_seed.sql`。
 - curl：见 7.2；演示账号 `reviewer / creator / reader`，密码 `123456`。
 - 截图：`docs/screenshots/auth/`。
-- 相关文档：`docs/接口文档.md` 第 2 章、`docs/开发规范.md` 第 5 章。
+- 相关文档：`docs/分工/接口文档.md` 第 2 章、`docs/设计/开发规范.md` 第 5 章。

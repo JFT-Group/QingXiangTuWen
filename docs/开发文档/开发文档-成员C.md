@@ -9,7 +9,7 @@
 | 最后更新 | 2026-11-28 |
 
 > P0 只完成评分点拆解、契约确认、基线记录与文档骨架；业务代码、SQL 从 P1 开始。
-> 全阶段 AI 交互与过程记录统一写在 [成员C-AI记录.md](成员C-AI记录.md)，不再拆多个文档。
+> 全阶段 AI 交互与过程记录统一写在 [成员C-AI记录.md](../其他/成员C-AI记录.md)，不再拆多个文档。
 > 测试用例、测试结果、ApiFox 证据统一写在本文件第 7 章，不单独建测试报告。
 
 ---
@@ -120,11 +120,11 @@
 
 #### 3.5.1 模块分层
 
-![模块分层图](screenshots/c/p1-arch-module.png)
+![模块分层图](../screenshots/c/p1-arch-module.png)
 
 #### 3.5.2 社交 E-R
 
-![社交 E-R 图](screenshots/c/p1-er-social.png)
+![社交 E-R 图](../screenshots/c/p1-er-social.png)
 
 ## 4. 接口设计
 
@@ -219,19 +219,19 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 
 #### 5.2.1 点赞 / 收藏
 
-![点赞 / 收藏流程](screenshots/c/p1-flow-like.png)
+![点赞 / 收藏流程](../screenshots/c/p1-flow-like.png)
 
 #### 5.2.2 评论 / 回复
 
-![评论 / 回复流程](screenshots/c/p1-flow-comment.png)
+![评论 / 回复流程](../screenshots/c/p1-flow-comment.png)
 
 #### 5.2.3 关注 / 取关
 
-![关注 / 取关流程](screenshots/c/p1-flow-follow.png)
+![关注 / 取关流程](../screenshots/c/p1-flow-follow.png)
 
 #### 5.2.4 关注流 / 减少推荐
 
-![关注流 / 减少推荐流程](screenshots/c/p1-flow-feed-feedback.png)
+![关注流 / 减少推荐流程](../screenshots/c/p1-flow-feed-feedback.png)
 
 ### 5.3 事务与并发
 
@@ -290,7 +290,7 @@ PUT /admin/comments/100/status -> {"id": 100, "status": "HIDDEN"}
 - 评论治理：关键词/状态/文章筛选，隐藏/恢复/删除。
 - 响应式：1440 / 768 / 390 三档；移动端卡片操作按钮常显。
 
-- 视觉按 `docs/UIUX-小红书.md`：白底、`#333`、品牌红、卡片无边框无阴影、评论项 padding 8。
+- 视觉按 `docs/设计/UIUX-小红书.md`：白底、`#333`、品牌红、卡片无边框无阴影、评论项 padding 8。
 - 所有 fetch 走 `QX.api`，自动带 `X-CSRF-Token`；无 JS 时页面内容仍可读。
 
 ## 7. 测试
@@ -504,7 +504,7 @@ ApiFox 证据仍保留 P2–P4，不重复截图。
 
 ## 9. AI 使用记录
 
-全阶段统一记录在 [成员C-AI记录.md](成员C-AI记录.md)。本文件只保留结论；prompt、AI 建议、人工修改、验证方式写在该记录文件。
+全阶段统一记录在 [成员C-AI记录.md](../其他/成员C-AI记录.md)。本文件只保留结论；prompt、AI 建议、人工修改、验证方式写在该记录文件。
 
 | 阶段 | 主要用途 | 结论 |
 |---|---|---|
@@ -565,6 +565,6 @@ ApiFox 证据仍保留 P2–P4，不重复截图。
 - `pom.xml` 本地改动：`lombok.version` 1.18.34 → 1.18.48，另增加 1 行空行（共 2 插入 1 删除）；不属于 C 业务代码，提交时单独说明。
 - SQL：`sql/03_social.sql`（P1 已创建并执行；P1 证据见 7.5）。
 - README：SQL 执行顺序已加入 `03_social.sql`，合并前请 A review。
-- 接口文档：`docs/接口文档.md` 第 10–13 章。
+- 接口文档：`docs/分工/接口文档.md` 第 10–13 章。
 - 截图：`docs/screenshots/c/`（P1 设计图与 SQL 表清单；P2 起 ApiFox 与页面截图）。
-- AI 记录：`docs/成员C-AI记录.md`。
+- AI 记录：`docs/其他/成员C-AI记录.md`。

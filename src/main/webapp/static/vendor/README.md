@@ -12,4 +12,4 @@
 - 来源：npm 包 `gsap@3.12.7` 的 `dist/` 目录，保留原始 license 文件头。
 - 许可：GSAP Standard License，见 https://gsap.com/standard-license
 - 加载顺序：`gsap` → `ScrollTrigger` → `Flip` → `Draggable` → 页面脚本，全部 `defer`。
-- 升级时四个文件一起换版本，并按 `docs/UIUX-小红书.md` §8.1 回归六个动效点。
+- 升级时四个文件一起换版本，并按 `docs/设计/UIUX-小红书.md` §8.1 回归六个动效点。

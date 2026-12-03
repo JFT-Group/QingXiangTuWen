@@ -393,13 +393,13 @@ font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei",
 
 ## 13. 截图
 
-![发现信息流 1440](screenshots/xiaohongshu/explore-1440.png)
+![发现信息流 1440](../screenshots/xiaohongshu/explore-1440.png)
 
-![发现信息流 768](screenshots/xiaohongshu/explore-768.png)
+![发现信息流 768](../screenshots/xiaohongshu/explore-768.png)
 
-![发现信息流 390](screenshots/xiaohongshu/explore-390.png)
+![发现信息流 390](../screenshots/xiaohongshu/explore-390.png)
 
-![笔记详情 1440](screenshots/xiaohongshu/detail-1440.png)
+![笔记详情 1440](../screenshots/xiaohongshu/detail-1440.png)
 
 ---
 

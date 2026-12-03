@@ -1,7 +1,7 @@
 # 轻享图文 M1 · 问题台账与解决记录（按 A / B / C 归类）
 
 > 统计范围：从 `Initial commit`（`325a495`）到 `v1.0.1` 收尾（含 v1.0.0 之后的 6 条遗留修复）。
-> 数据来源：Git 提交历史、GitHub Issue [#1](https://github.com/JFT-Group/QingXiangTuWen/issues/1) / [#2](https://github.com/JFT-Group/QingXiangTuWen/issues/2)、`docs/issue-feat-b-article.md`、`docs/开发文档-成员B.md`、合并前审计记录，v1.0.0 前的 15 个逐问题修复提交，以及 v1.0.1 的 6 条遗留修复。
+> 数据来源：Git 提交历史、GitHub Issue [#1](https://github.com/JFT-Group/QingXiangTuWen/issues/1) / [#2](https://github.com/JFT-Group/QingXiangTuWen/issues/2)、`docs/其他/issue-feat-b-article.md`、`docs/开发文档/开发文档-成员B.md`、合并前审计记录，v1.0.0 前的 15 个逐问题修复提交，以及 v1.0.1 的 6 条遗留修复。
 > 状态图例：✅ 已解决　⚠️ 部分解决　⏳ 未关闭。
 
 ## 0. 总览
@@ -54,7 +54,7 @@
 | B-01 | `/api/v1/reviews/**`、`/api/v1/categories/**`、`/admin/reviews`、`/admin/categories` 全部 404；文章提交后永远停在 PENDING | 审核台与分类管理整块未实现 | 补齐 `ReviewService/ReviewActionService/ReviewBatchRunner`、`ReviewApiController`、`CategoryApiController`、`AdminArticleApiController`、`AdminPageController` 与两个 JSP；状态机条件更新，0 行 → 409 | `268e1dc` | ✅ |
 | B-02 | `sql/02_content.sql` 中文句号导致建表 **1064** | SQL 文本笔误 | 句号改逗号（合并阻塞的最小代修，后续由 B 维护） | `1c52d5e` | ✅ |
 | B-03 | `02b_media.sql` 在新库重复加列，执行报 1060 | 脚本非幂等，只考虑旧库 | 改为查 `information_schema` + `PREPARE/EXECUTE` 的幂等脚本；新库由 `02_content.sql` 直接建列 | `268e1dc`（`sql/02b_media.sql`） | ✅ |
-| B-04 | `docs/开发文档-成员B.md` 缺失；媒体字段、`/files/media`、分类必填等契约未进接口文档 | 文档未随代码同步 | 新建成员 B 开发文档；接口文档补 §6/§7/§8/§9 的媒体、审核、分类、上传说明 | `268e1dc` | ✅ |
+| B-04 | `docs/开发文档/开发文档-成员B.md` 缺失；媒体字段、`/files/media`、分类必填等契约未进接口文档 | 文档未随代码同步 | 新建成员 B 开发文档；接口文档补 §6/§7/§8/§9 的媒体、审核、分类、上传说明 | `268e1dc` | ✅ |
 | B-05 | 分类软删除后同名分类无法重建（唯一键仍占用名称） | `(parent_id, name)` 唯一键不区分 `deleted` | 增加生成列 `active_name = IF(deleted=0,name,NULL)`，唯一键改 `(parent_id, active_name)`；新库写进 `02_content.sql`，旧库用 `02c_category_reuse.sql` 迁移 | `268e1dc` + `02c` | ✅ |
 | B-06 | `04_seed_b.sql` 写死用户自增 id，换库后作者/审核人对不上 | 种子依赖 `id=1/2` | 改为按 `username` 查 `@creator_id/@reviewer_id`，文章、审核流水、通知统一引用变量 | `268e1dc` | ✅ |
 | B-07 | 集成测试断言固定标题/昵称/用户 id，换种子就红 | 测试与开发库数据耦合 | 改为先查询一条现有数据再断言字段结构；`ArticleMapperIntegrationTest` 不再写死“周末探店/创作者小享” | `268e1dc` | ✅ |
@@ -89,7 +89,7 @@
 | B-21 | 审核详情只渲染标题/正文/自动封面，图片/视频帖的 `mediaUrls` 完全没显示，审核者等于盲审 | `reviews.js` 的 `renderDetail` 未处理媒体字段 | `renderDetail` 读取 `mediaType/mediaUrls`：图片 2 列网格、视频 `<video controls>`；无媒体才回退色块封面；新增 `.review-media-*` 样式 | `1699308`；实测图片以 1254×1254 渲染 | ✅ |
 | B-22 | 审核队列页面固定 `size=30`，没有翻页控件，第 31 条以后看不到 | `AdminPageController` 写死 30，JSP 无 pager | 新增 `page` 参数（30/页），计算总页数并对越界回落到最后一页；JSP 加“上一页 / 下一页”，保留 `keyword/categoryId`；搜索重置回第 1 页 | `c66d077`；36 条待审 → 2 页，第 2 页 6 条 | ✅ |
 | B-23 | README 安装顺序没写 `02b/02c` 的“已有库升级”路径 | 只写了新库顺序 | README 补“已有库升级”：`02b_media.sql`（幂等）+ `02c_category_reuse.sql`，注明可重复执行 | `76f6307` | ✅ |
-| B-24 | `docs/开发文档-成员B.md` 的建库顺序漏 `03_social.sql` | B 文档写于 C 合并前 | 顺序改为 `01_core → 02_content → 03_social → 04_seed → 04_seed_b → 05_creator_permissions` | `3754418` | ✅ |
+| B-24 | `docs/开发文档/开发文档-成员B.md` 的建库顺序漏 `03_social.sql` | B 文档写于 C 合并前 | 顺序改为 `01_core → 02_content → 03_social → 04_seed → 04_seed_b → 05_creator_permissions` | `3754418` | ✅ |
 
 ---
 
@@ -112,7 +112,7 @@ Issue #2 的 4 个必修项全部关闭：
 
 | 编号 | 问题与现象 | 根因 | 解决方式 | 证据 | 状态 |
 |---|---|---|---|---|---|
-| S-01 | B 曾直接修改 A 的 `SpringMvcConfig/AuthPageController/me.jsp/register.jsp/PermissionCatalog/pom.xml` 等共享文件 | 个人分支直接改共享文件 | A 合并时逐项复核并记录为 Issue #1 P1-10；此后规则：共享文件 owner 合并，其他人提 PR，合并前先 `git pull main` | `docs/issue-feat-b-article.md` §2 P1-10 | ✅（流程） |
+| S-01 | B 曾直接修改 A 的 `SpringMvcConfig/AuthPageController/me.jsp/register.jsp/PermissionCatalog/pom.xml` 等共享文件 | 个人分支直接改共享文件 | A 合并时逐项复核并记录为 Issue #1 P1-10；此后规则：共享文件 owner 合并，其他人提 PR，合并前先 `git pull main` | `docs/其他/issue-feat-b-article.md` §2 P1-10 | ✅（流程） |
 | S-02 | 全站下拉是原生 `<select>`，弹层高度不可控、选项多时很长，样式也不统一 | 浏览器原生 popup 无法用 CSS 限高 | 新增通用 `.qx-picker`：原生 select 保留提交、隐藏展示；trigger + 240px 滚动弹层；支持键盘、外部点击关闭、dialog 内挂载；修掉“内部滚动被当页面滚动关闭” | `57d736d`、`f053d80` | ✅ |
 | S-03 | 上传、保存等长操作没有统一反馈，各页面各写各的 | 缺公共 loading 组件 | `QX.busy` + `QX.upload` 统一遮罩与进度；B 的编辑器、A 的头像上传接入 | `4b55525` | ✅ |
 | S-04 | 没有 CI/CD，合并前只能本机跑；发版手工打 war | 仓库无流水线 | `.github/workflows/ci.yml`：MySQL service + 跑全部 SQL + `mvn test` + 打包 artifact；`v*` tag 触发 Release 并上传 war | `63e0eb0`、Actions 两次 success、Release `v1.0.0` | ✅ |

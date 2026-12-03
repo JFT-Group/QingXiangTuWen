@@ -20,19 +20,19 @@
    git pull origin main
    git switch -c feat/b-review-category
    ```
-2. **审核台**：按 `docs/接口文档.md` §8 实现
+2. **审核台**：按 `docs/分工/接口文档.md` §8 实现
    - `GET /api/v1/reviews`、`GET /api/v1/reviews/{id}`
    - `POST /api/v1/reviews/{id}/approve`、`/reject`
    - `POST /api/v1/reviews/batch`（逐条事务、部分成功）
    - `POST /api/v1/admin/articles/{id}/unpublish`、`/republish`
    - 页面 `/admin/reviews`（导航已经指过去）
-3. **分类管理**：按 `docs/接口文档.md` §7 实现
+3. **分类管理**：按 `docs/分工/接口文档.md` §7 实现
    - `GET /api/v1/categories/tree`（公开）
    - `/api/v1/admin/categories` 的新增/编辑/启停/删除
    - 页面 `/admin/categories`
 4. **文档**
-   - 新建 `docs/开发文档-成员B.md`（按模板）
-   - 更新 `docs/接口文档.md` §6/§7/§8/§9：媒体字段、`POST /files/media`、分类是否必填
+   - 新建 `docs/开发文档/开发文档-成员B.md`（按模板）
+   - 更新 `docs/分工/接口文档.md` §6/§7/§8/§9：媒体字段、`POST /files/media`、分类是否必填
    - README 的安装顺序已经由 A 补好，不要回退
 5. **收尾**
    - `sql/02b_media.sql` 改为幂等或删除
@@ -65,7 +65,7 @@
 | P0-1 | `/api/v1/reviews/**`、`/api/v1/categories/**`、`/admin/reviews`、`/admin/categories` 全是 404 | **B 待做** |
 | P0-2 | 没有「通过/驳回」，文章永远停在 PENDING | **B 待做** |
 | P0-3 | `sql/02_content.sql:47` 中文句号导致建表 1064 | A 已代修（`1c52d5e`），后续由 B 维护 |
-| P0-4 | `docs/开发文档-成员B.md` 缺失；B 的接口章节未同步 | **B 待做**（README 已由 A 补） |
+| P0-4 | `docs/开发文档/开发文档-成员B.md` 缺失；B 的接口章节未同步 | **B 待做**（README 已由 A 补） |
 | P0-5 | 头像资料更新 405 | 已解决：A 提供 `PUT /api/v1/me/profile`，`mine.js` 已接 |
 | P0-6 | `sql/02b_media.sql` 在新库重复加列 | **B 待做** |
 
