@@ -155,6 +155,13 @@
             <version>9.0.83</version>
             <scope>provided</scope>
         </dependency>
+        <!-- 只是为了在异常处理器里识别视频 Range 被中断的 ClientAbortException；容器已提供 -->
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>tomcat-catalina</artifactId>
+            <version>9.0.83</version>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- AOP -->
         <dependency>

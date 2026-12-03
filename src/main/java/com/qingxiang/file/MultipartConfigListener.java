@@ -19,8 +19,10 @@ import javax.servlet.annotation.WebListener;
 public class MultipartConfigListener implements ServletContextListener {
 
     private static final Logger log = LoggerFactory.getLogger(MultipartConfigListener.class);
-    private static final long MAX_FILE = 20L * 1024 * 1024;
-    private static final long MAX_REQUEST = 25L * 1024 * 1024;
+    // 容器上限略高于业务上限（视频 200MB）：超限时先由业务层返回明确提示，
+    // 而不是在解析阶段被容器以 500 打断。
+    private static final long MAX_FILE = 210L * 1024 * 1024;
+    private static final long MAX_REQUEST = 220L * 1024 * 1024;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {

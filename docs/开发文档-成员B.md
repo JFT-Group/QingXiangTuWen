@@ -149,7 +149,7 @@ mysql -u root -p --default-character-set=utf8mb4 < sql/02c_category_reuse.sql
 |---|---|---|
 | POST | `/api/v1/files/avatar` | 头像，≤2MB |
 | POST | `/api/v1/files/media?kind=image` | 图片，≤5MB |
-| POST | `/api/v1/files/media?kind=video` | 视频，≤20MB |
+| POST | `/api/v1/files/media?kind=video` | 视频，≤200MB |
 | GET | `/api/v1/files/{yyyy}/{MM}/{name}` | 访问已上传文件 |
 
 ## 5. 页面

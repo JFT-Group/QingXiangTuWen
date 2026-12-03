@@ -31,7 +31,7 @@ public class FileStorageService {
 
     private static final long MAX_AVATAR = 2L * 1024 * 1024;
     private static final long MAX_IMAGE = 5L * 1024 * 1024;
-    private static final long MAX_VIDEO = 20L * 1024 * 1024;
+    private static final long MAX_VIDEO = 200L * 1024 * 1024;
 
     private static final Set<String> IMAGE_EXT = Set.of("jpg", "jpeg", "png", "webp");
     private static final Set<String> VIDEO_EXT = Set.of("mp4", "webm");
@@ -59,14 +59,14 @@ public class FileStorageService {
     }
 
     /**
-     * kind = image：1–9 张图片，单张 ≤5MB；kind = video：1 个视频，≤20MB。
+     * kind = image：1–9 张图片，单张 ≤5MB；kind = video：1 个视频，≤200MB。
      */
     public UploadResultVO storeMedia(MultipartFile file, String kind) {
         boolean video = "video".equalsIgnoreCase(kind);
         return store(file, video ? "video" : "image",
                 video ? MAX_VIDEO : MAX_IMAGE,
                 !video,
-                video ? "视频不能超过 20MB" : "图片不能超过 5MB",
+                video ? "视频不能超过 200MB" : "图片不能超过 5MB",
                 video ? "请选择视频" : "请选择图片",
                 video ? "只支持 mp4、webm 视频" : "只支持 jpg、png、webp 图片");
     }
