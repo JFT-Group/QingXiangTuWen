@@ -1557,6 +1557,26 @@
     max-width: 110px;
 }
 
+.review-checkall {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--fg-dim);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.review-checkall input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--brand);
+}
+
 .review-toolbar-row .qx-btn {
     flex: 0 0 auto;
     height: 32px;

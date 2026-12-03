@@ -48,8 +48,9 @@
                                     </option>
                                 </c:forEach>
                             </select>
-                        <label class="qx-icon-btn" title="全选" aria-label="全选">
-                            <input type="checkbox" id="check-all" style="accent-color:var(--brand)">
+                        <label class="review-checkall" for="check-all">
+                            <input type="checkbox" id="check-all">
+                            <span>全选</span>
                         </label>
                         <button class="qx-btn qx-btn-fill" type="button" id="batch-approve" disabled>批量通过</button>
                         <button class="qx-btn qx-btn-fill" type="button" id="batch-reject" disabled>批量驳回</button>
