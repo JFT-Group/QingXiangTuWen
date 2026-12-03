@@ -296,13 +296,14 @@
 
 /* ---------------- 信息流 ---------------- */
 .feed {
-    columns: 5;
-    column-gap: 32px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px 32px;
+    align-items: start;
 }
 
 .feed-card {
-    break-inside: avoid;
-    margin: 0 0 16px;
+    min-width: 0;
 }
 
 .cover {
@@ -2006,7 +2007,11 @@ dialog.qx-dialog::backdrop {
         padding: 16px 24px 96px;
     }
 
-    .feed,
+    .feed {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px 24px;
+    }
+
     .skeleton-grid {
         columns: 3;
         column-gap: 24px;
@@ -2109,13 +2114,20 @@ dialog.qx-dialog::backdrop {
         padding: 12px 16px 90px;
     }
 
-    .feed,
+    .feed {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
     .skeleton-grid {
         columns: 2;
         column-gap: 12px;
     }
 
-    .feed-card,
+    .feed-card {
+        margin-bottom: 0;
+    }
+
     .skel-card {
         margin-bottom: 12px;
     }
