@@ -1,7 +1,7 @@
 # 轻享图文 M1 · 问题台账与解决记录（按 A / B / C 归类）
 
-> 统计范围：从 `Initial commit`（`325a495`）到 `v1.0.0`（`63e0eb0`）。
-> 数据来源：Git 提交历史、GitHub Issue [#1](https://github.com/JFT-Group/QingXiangTuWen/issues/1) / [#2](https://github.com/JFT-Group/QingXiangTuWen/issues/2)、`docs/issue-feat-b-article.md`、`docs/开发文档-成员B.md`、合并前审计记录，以及 v1.0.0 前的 15 个逐问题修复提交。
+> 统计范围：从 `Initial commit`（`325a495`）到 `v1.0.1` 收尾（含 v1.0.0 之后的 6 条遗留修复）。
+> 数据来源：Git 提交历史、GitHub Issue [#1](https://github.com/JFT-Group/QingXiangTuWen/issues/1) / [#2](https://github.com/JFT-Group/QingXiangTuWen/issues/2)、`docs/issue-feat-b-article.md`、`docs/开发文档-成员B.md`、合并前审计记录，v1.0.0 前的 15 个逐问题修复提交，以及 v1.0.1 的 6 条遗留修复。
 > 状态图例：✅ 已解决　⚠️ 部分解决　⏳ 未关闭。
 
 ## 0. 总览
@@ -18,11 +18,11 @@
 
 | 模块 | 问题数 | ✅ 已解决 | ⚠️ 部分 | ⏳ 未关闭 |
 |---|---:|---:|---:|---:|
-| A 账号/权限/治理 | 10 | 9 | 0 | 1 |
-| B 内容/分类/审核 | 24 | 19 | 1 | 4 |
-| C 互动/关注/分发 | 6 | 5 | 0 | 1 |
+| A 账号/权限/治理 | 10 | 10 | 0 | 0 |
+| B 内容/分类/审核 | 24 | 24 | 0 | 0 |
+| C 互动/关注/分发 | 6 | 6 | 0 | 0 |
 | 跨模块 / 工程 | 5 | 5 | 0 | 0 |
-| **合计** | **45** | **38** | **1** | **6** |
+| **合计** | **45** | **45** | **0** | **0** |
 
 > 另有 2 条 M1 明确接受、不修的问题，单列在 §5。
 
@@ -41,7 +41,7 @@
 | A-07 | 左侧索引入口没有“未读通知”提示，只有通知列表里每条有圆点 | 页面公共模型没有未读数 | 新增 `NavModelAdvice`（只作用于 page 包）注入 `navUnreadCount`；`b-sidebar.jspf` 在 `>0` 时渲染 `.side-dot` | `261cb3c` | ✅ |
 | A-08 | 通知页点“全部已读”整页刷新，慢且丢滚动位置 | 处理完直接 `location.reload()` | 改为就地更新：清 `is-unread`、删每行圆点、摘要改“未读 0”、隐藏按钮、移除侧栏红点 | `f1a9c31` | ✅ |
 | A-09 | 把头像/简介改成空值时保存无效，旧值仍保留 | MyBatis-Plus `updateById` 默认忽略 `null` 字段 | 可空字段改用 `LambdaUpdateWrapper.set(field, null)` 显式置空；`AuthService.updateProfile` 按此实现 | `1a28f9c` | ✅ |
-| A-10 | 侧栏“分类管理”入口用 `article:review` 守门，而不是 `category:manage`；当前 REVIEWER 两个权限都有所以未暴露，换角色会点进去 403 | 导航权限码与接口权限码不一致 | 待改为 `category:manage`（同时保留审核台用 `article:review`） | `b-sidebar.jspf:29-36` | ⏳ |
+| A-10 | 侧栏“分类管理”入口用 `article:review` 守门，而不是 `category:manage`；当前 REVIEWER 两个权限都有所以未暴露，换角色会点进去 403 | 导航权限码与接口权限码不一致 | 已改为 `category:manage` 单独守门；审核台仍用 `article:review` | `0fa3a4f` | ✅ |
 
 ---
 
@@ -58,7 +58,7 @@
 | B-05 | 分类软删除后同名分类无法重建（唯一键仍占用名称） | `(parent_id, name)` 唯一键不区分 `deleted` | 增加生成列 `active_name = IF(deleted=0,name,NULL)`，唯一键改 `(parent_id, active_name)`；新库写进 `02_content.sql`，旧库用 `02c_category_reuse.sql` 迁移 | `268e1dc` + `02c` | ✅ |
 | B-06 | `04_seed_b.sql` 写死用户自增 id，换库后作者/审核人对不上 | 种子依赖 `id=1/2` | 改为按 `username` 查 `@creator_id/@reviewer_id`，文章、审核流水、通知统一引用变量 | `268e1dc` | ✅ |
 | B-07 | 集成测试断言固定标题/昵称/用户 id，换种子就红 | 测试与开发库数据耦合 | 改为先查询一条现有数据再断言字段结构；`ArticleMapperIntegrationTest` 不再写死“周末探店/创作者小享” | `268e1dc` | ✅ |
-| B-08 | `ArticleService` 顶部注释把审核动作写在错误的类上；审计提到死代码 | 注释随重构过期 | 注释改为“审核动作由 ReviewService 编排、ReviewActionService 执行”；死代码只做了人工核对，未单独出提交 | `268e1dc` | ⚠️ |
+| B-08 | `ArticleService` 顶部注释把审核动作写在错误的类上；审计提到死代码 | 注释随重构过期 | 注释改为“审核动作由 ReviewService 编排、ReviewActionService 执行”；清理 `CategoryApiController` 未使用的 `ArticleStatus` 导入 | `268e1dc`、`6d76e47` | ✅ |
 
 ### 2.2 审核台交互问题（v1.0.0 前逐条修复）
 
@@ -82,14 +82,14 @@
 | B-19 | 上传视频/图片、保存草稿、提交审核时没有加载反馈，像卡死 | 全部 `fetch` 等待，按钮只置灰 | 新增 `QX.busy`（遮罩 + spinner + 文案）与 `QX.upload`（XHR 上传进度）；编辑器视频/图片、保存、提交、头像上传接入 | `4b55525` | ✅ |
 | B-20 | 播放视频时日志刷 `ClientAbortException`，并二次报 `No converter ... video/mp4` | 浏览器 Range 请求/拖进度条主动断开；异常被当未知异常写 JSON，响应已是 `video/mp4` | `ClientAbortException` 单独处理：只记 debug、不写响应；pom 增加 `tomcat-catalina`（provided）用于识别类型 | `df0fe68` | ✅ |
 
-### 2.4 B 模块遗留
+### 2.4 B 模块收尾项（v1.0.1 已全部关闭）
 
 | 编号 | 问题与现象 | 根因 | 建议解决方式 | 位置 | 状态 |
 |---|---|---|---|---|---|
-| B-21 | 审核详情只渲染标题/正文/自动封面，图片/视频帖的 `mediaUrls` 完全没显示，审核者等于盲审 | `reviews.js` 的 `renderDetail` 未处理媒体字段 | 复用 `feed.js` 的媒体渲染：图片网格 + `<video controls>`；无媒体再回退色块封面 | `static/js/reviews.js:87-105` | ⏳ |
-| B-22 | 审核队列页面固定 `size=30`，没有翻页控件，第 31 条以后看不到 | `AdminPageController` 写死 30，JSP 无 pager | 页面支持 `page` 参数并加“上一页/下一页”，或至少放到 50 并在总数处提示 | `AdminPageController.java:41`、`admin-reviews.jsp` | ⏳ |
-| B-23 | README 安装顺序没写 `02b/02c` 的“已有库升级”路径 | 只写了新库顺序 | 补一段“已有库升级”：`02b_media.sql`（幂等）+ `02c_category_reuse.sql` | `README.md:59-60` | ⏳ |
-| B-24 | `docs/开发文档-成员B.md` 的建库顺序漏 `03_social.sql` | B 文档写于 C 合并前 | 顺序改为 `01_core → 02_content → 03_social → 04_seed → 04_seed_b → 05_creator_permissions` | `docs/开发文档-成员B.md:91-95` | ⏳ |
+| B-21 | 审核详情只渲染标题/正文/自动封面，图片/视频帖的 `mediaUrls` 完全没显示，审核者等于盲审 | `reviews.js` 的 `renderDetail` 未处理媒体字段 | `renderDetail` 读取 `mediaType/mediaUrls`：图片 2 列网格、视频 `<video controls>`；无媒体才回退色块封面；新增 `.review-media-*` 样式 | `1699308`；实测图片以 1254×1254 渲染 | ✅ |
+| B-22 | 审核队列页面固定 `size=30`，没有翻页控件，第 31 条以后看不到 | `AdminPageController` 写死 30，JSP 无 pager | 新增 `page` 参数（30/页），计算总页数并对越界回落到最后一页；JSP 加“上一页 / 下一页”，保留 `keyword/categoryId`；搜索重置回第 1 页 | `c66d077`；36 条待审 → 2 页，第 2 页 6 条 | ✅ |
+| B-23 | README 安装顺序没写 `02b/02c` 的“已有库升级”路径 | 只写了新库顺序 | README 补“已有库升级”：`02b_media.sql`（幂等）+ `02c_category_reuse.sql`，注明可重复执行 | `76f6307` | ✅ |
+| B-24 | `docs/开发文档-成员B.md` 的建库顺序漏 `03_social.sql` | B 文档写于 C 合并前 | 顺序改为 `01_core → 02_content → 03_social → 04_seed → 04_seed_b → 05_creator_permissions` | `3754418` | ✅ |
 
 ---
 
@@ -103,7 +103,7 @@ Issue #2 的 4 个必修项全部关闭：
 | C-02 | 社交按钮文字是深灰色、字号变小，在封面上看不清 | `.s-card` 的样式优先级覆盖了按钮自身颜色 | 提高社交按钮选择器优先级，恢复白字与 12px | `35a685c` | ✅ |
 | C-03 | 详情页关注状态永远显示“未关注”，已关注的作者也是 | 详情 VO 没回填 `followedAuthor` | `InteractionQueryServiceImpl` 按当前用户查询关注关系并回填；未登录为 false | `d52981f` | ✅ |
 | C-04 | 自己的文章详情/弹层也显示“关注”按钮 | 前端只判断登录，没有判断 `authorId == 当前用户` | 详情与弹层在作者是自己时隐藏关注按钮（模板 + `feed.js` 双处） | `f920d08` | ✅ |
-| C-05 | 社交表有数据后重跑 `04_seed_b.sql` 报 **1451**：`DELETE FROM article` 被 `article_like/article_favorite/comment/reader_feedback` 外键挡住 | C 的表对 `article` 是 `ON DELETE RESTRICT`；B 的种子只删 `article_review/article/category` | 种子开头先清 C 的互动表，或临时 `SET FOREIGN_KEY_CHECKS=0`；在线库不建议跑种子 | `sql/04_seed_b.sql:11-13`、`sql/03_social.sql:47-48,71-72,103-104` | ⏳ |
+| C-05 | 社交表有数据后重跑 `04_seed_b.sql` 报 **1451**：`DELETE FROM article` 被 `article_like/article_favorite/comment/reader_feedback` 外键挡住 | C 的表对 `article` 是 `ON DELETE RESTRICT`；B 的种子只删 `article_review/article/category` | 种子开头 `SET FOREIGN_KEY_CHECKS=0`，清 `article_like/article_favorite/comment/reader_feedback/user_follow` 后再删文章/分类，删完立即恢复 `=1` 再插入 | `c3c851c`；插入赞/藏/评后重跑成功，互动表清零 | ✅ |
 | C-06 | 关注/收藏页（以及发现页）信息流只占左侧约 3 列，右侧一大片空白 | `.feed` 用 CSS 多列；6 条内容 / 5 列被均衡成 2/2/2，只用了 3 列 | 改 CSS Grid：桌面 5 列、≤1199 三列、手机两列；`.feed-card` 改为 `min-width:0` | `8ec7726`（共享 `b.css`） | ✅ |
 
 ---
@@ -139,6 +139,7 @@ Issue #2 的 4 个必修项全部关闭：
 | 4 审核台/分类 | B 补齐审核台、分类管理、SQL 幂等、种子去固定 id、测试去固定数据 | `268e1dc` |
 | 5 集成审查与逐问题修复 | A 审计后按“一个问题一个提交”拆成 15 个提交：搜索、工具栏、全选、分类动效/确认/无刷新/全层级、下拉组件、通知红点/已读、信息流栅格、批量 toast、上传遮罩、滚动修复、视频上限 | `57d736d`…`df0fe68` |
 | 6 CI/CD 与发版 | GitHub Actions 构建/测试/发布；`v1.0.0` tag + Release（含 `qingxiang.war`） | `63e0eb0`、`v1.0.0` |
+| 7 遗留收尾 | 审核媒体/分页、导航权限、README/成员B文档、种子外键、无用导入；45 条问题全部关闭 | `0fa3a4f`、`1699308`、`c66d077`、`76f6307`、`3754418`、`c3c851c`、`6d76e47` |
 
 ---
 
@@ -146,10 +147,13 @@ Issue #2 的 4 个必修项全部关闭：
 
 | 项 | 结果 |
 |---|---|
-| 单元 + 集成测试 | `mvn test`：**152 tests，0 failures，0 errors** |
+| 单元 + 集成测试 | `mvn test`：**152 tests，0 failures，0 errors**（v1.0.1 收尾后复跑） |
 | 接口/权限实测 | 审核 approve 200 → 重复 409；批量部分成功；无 CSRF 403；creator 调审核 403；匿名 401 |
-| 页面实测 | `/admin/reviews`、`/admin/categories`、`/discover`、`/notifications` 均 200；1440/1210/758/390 四档宽度检查无溢出 |
+| 页面实测 | `/admin/reviews`、`/admin/categories`、`/discover`、`/notifications` 均 200；1440/1210/758/390 四档宽度检查无溢出；侧栏分类入口按 `category:manage` 显示 |
 | 上传实测 | 26MB mp4 → 200（1.19s）；205MB → 413「视频不能超过 200MB」；Range 中断后日志 0 ERROR |
+| 审核媒体实测 | 图片帖详情渲染 `.review-media-grid`，图片 naturalWidth=1254；文本帖仍走色块封面 |
+| 审核分页实测 | 造 36 条待审：第 1 页 30 条、第 2 页 6 条，pager 显示 `1 / 2`、`2 / 2`，翻页保留筛选 |
+| 种子重跑实测 | 临时库插入赞/藏/评后重跑 `04_seed_b.sql`：成功，点赞/评论清零，无 1451 |
 | CI | `main` push 与 `v1.0.0` tag 两次运行：`build`、`release` 均 success |
 | 发版 | Release `v1.0.0`，资产 `qingxiang.war` 21,656,644 字节 |
 
@@ -157,6 +161,6 @@ Issue #2 的 4 个必修项全部关闭：
 
 ## 8. 结论
 
-- 45 条问题中 **38 条已解决、1 条部分解决、6 条未关闭**；M1 主链路（发文章 → 审核 → 发布 → 点赞/评论/关注 → 通知）已闭环。
-- 6 条未关闭里，B-21（审核详情媒体）和 B-22（队列分页）影响演示完整性，建议优先；其余 4 条是文档/导航/种子健壮性问题，不阻塞 M1。
-- 遗留问题均已定位到文件与行号，可直接拆成下一轮增量任务。
+- 45 条问题 **全部关闭**（45/45），无未关闭、无部分解决项；M1 主链路（发文章 → 审核 → 发布 → 点赞/评论/关注 → 通知）闭环。
+- v1.0.1 收尾重点：审核详情不再盲审、队列可分页、分类入口权限码正确、种子可重复执行、文档安装步骤完整。
+- 另有 2 条 M1 明确接受项（视频只校验文件头、API 时间无时区），见 §5，不阻塞交付。
