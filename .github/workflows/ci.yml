@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: qingxiang
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Initialize database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mysql-client
+          for script in 01_core 02_content 03_social 04_seed 04_seed_b 05_creator_permissions; do
+            echo "== sql/${script}.sql =="
+            mysql -h 127.0.0.1 -uroot -proot --default-character-set=utf8mb4 < "sql/${script}.sql"
+          done
+
+      - name: Prepare db.properties
+        run: |
+          cp src/main/resources/common/db.properties.example src/main/resources/common/db.properties
+          sed -i 's#jdbc:mysql://localhost:3306#jdbc:mysql://127.0.0.1:3306#' src/main/resources/common/db.properties
+          sed -i 's/^jdbc.password=.*/jdbc.password=root/' src/main/resources/common/db.properties
+
+      - name: Test
+        run: mvn -B test
+
+      - name: Package
+        run: mvn -B -DskipTests package
+
+      - name: Upload war
+        uses: actions/upload-artifact@v4
+        with:
+          name: qingxiang-war
+          path: target/qingxiang.war
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qingxiang-war
+          path: dist
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/qingxiang.war
+          generate_release_notes: true
