@@ -23,7 +23,7 @@
     <main class="qx-main">
         <div class="feed-head">
             <h1>通知</h1>
-            <span class="muted">${notifications.total} 条 · 未读 ${unreadCount}</span>
+            <span class="muted" id="notify-summary">${notifications.total} 条 · 未读 ${unreadCount}</span>
             <button class="qx-btn qx-btn-ghost" type="button" id="notify-read-all"
                     ${unreadCount == 0 ? 'hidden' : ''}>全部已读</button>
         </div>

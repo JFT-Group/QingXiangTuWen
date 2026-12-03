@@ -25,10 +25,30 @@
             readAll.disabled = true;
             try {
                 await QX.api(`${ctx}/api/v1/notifications/read-all`, {method: "PUT"});
-                location.reload();
+                if (list) {
+                    list.querySelectorAll(".s-notify-row").forEach((row) => {
+                        row.classList.remove("is-unread");
+                        row.dataset.read = "true";
+                        const dot = row.querySelector(".s-notify-dot");
+                        if (dot) {
+                            dot.remove();
+                        }
+                    });
+                }
+                const summary = document.getElementById("notify-summary");
+                if (summary) {
+                    summary.textContent = summary.textContent.replace(/未读\s*\d+/, "未读 0");
+                }
+                const sideDot = document.querySelector(".qx-sidebar .side-dot");
+                if (sideDot) {
+                    sideDot.remove();
+                }
+                readAll.hidden = true;
+                QX.toast("已全部标为已读");
             } catch (e) {
-                readAll.disabled = false;
                 QX.toast(e.message || "操作失败", "error");
+            } finally {
+                readAll.disabled = false;
             }
         });
     }
