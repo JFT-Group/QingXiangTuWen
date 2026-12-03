@@ -79,6 +79,7 @@
         } else {
             url.searchParams.delete("categoryId");
         }
+        url.searchParams.delete("page");
         if (currentId) {
             url.searchParams.set("id", currentId);
         } else {

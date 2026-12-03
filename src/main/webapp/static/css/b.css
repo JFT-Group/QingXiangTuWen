@@ -2550,3 +2550,22 @@ dialog.qx-dialog::backdrop {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.review-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 0 4px;
+}
+
+.review-pager .qx-btn {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+.review-pager .qx-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    pointer-events: none;
+}

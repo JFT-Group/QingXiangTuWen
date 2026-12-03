@@ -80,6 +80,38 @@
                     <h2>队列清空了</h2>
                     <p>新的内容提交后会出现在这里。</p>
                 </div>
+
+                <c:if test="${pages > 1}">
+                    <nav class="review-pager" aria-label="审核队列分页">
+                        <c:choose>
+                            <c:when test="${page > 1}">
+                                <c:url var="prevUrl" value="/admin/reviews">
+                                    <c:param name="page" value="${page - 1}"/>
+                                    <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                                    <c:if test="${not empty categoryId}"><c:param name="categoryId" value="${categoryId}"/></c:if>
+                                </c:url>
+                                <a class="qx-btn qx-btn-ghost" href="${prevUrl}">上一页</a>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="qx-btn qx-btn-ghost" aria-disabled="true">上一页</span>
+                            </c:otherwise>
+                        </c:choose>
+                        <span class="muted">${page} / ${pages}</span>
+                        <c:choose>
+                            <c:when test="${page < pages}">
+                                <c:url var="nextUrl" value="/admin/reviews">
+                                    <c:param name="page" value="${page + 1}"/>
+                                    <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                                    <c:if test="${not empty categoryId}"><c:param name="categoryId" value="${categoryId}"/></c:if>
+                                </c:url>
+                                <a class="qx-btn qx-btn-ghost" href="${nextUrl}">下一页</a>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="qx-btn qx-btn-ghost" aria-disabled="true">下一页</span>
+                            </c:otherwise>
+                        </c:choose>
+                    </nav>
+                </c:if>
             </section>
 
             <section class="review-detail" id="review-detail" aria-live="polite">

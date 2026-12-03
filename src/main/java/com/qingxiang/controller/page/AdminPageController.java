@@ -32,14 +32,24 @@ public class AdminPageController {
     public String reviews(@RequestParam(required = false) Long id,
                           @RequestParam(required = false) String keyword,
                           @RequestParam(required = false) Long categoryId,
+                          @RequestParam(required = false, defaultValue = "1") Integer page,
                           HttpServletRequest request,
                           Model model) {
         ArticleQuery query = new ArticleQuery();
         query.setKeyword(keyword);
         query.setCategoryId(categoryId);
-        query.setPage(1);
+        query.setPage(page == null || page < 1 ? 1 : page);
         query.setSize(30);
-        model.addAttribute("queue", reviewService.queue(query));
+        var queue = reviewService.queue(query);
+        long size = queue.getSize();
+        long pages = size <= 0 ? 0 : (queue.getTotal() + size - 1) / size;
+        if (pages > 0 && queue.getPage() > pages) {
+            query.setPage((int) pages);
+            queue = reviewService.queue(query);
+        }
+        model.addAttribute("queue", queue);
+        model.addAttribute("page", queue.getPage());
+        model.addAttribute("pages", pages);
         java.util.List<com.qingxiang.vo.CategoryTreeVO> options = new java.util.ArrayList<>();
         flatten(categoryService.tree(true), options);
         model.addAttribute("categoryOptions", options);
