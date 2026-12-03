@@ -90,6 +90,7 @@ mysql -u root -p --default-character-set=utf8mb4 < sql/02c_category_reuse.sql
 ```bash
 mysql -u root -p --default-character-set=utf8mb4 < sql/01_core.sql
 mysql -u root -p --default-character-set=utf8mb4 < sql/02_content.sql
+mysql -u root -p --default-character-set=utf8mb4 < sql/03_social.sql
 mysql -u root -p --default-character-set=utf8mb4 < sql/04_seed.sql
 mysql -u root -p --default-character-set=utf8mb4 < sql/04_seed_b.sql
 mysql -u root -p --default-character-set=utf8mb4 < sql/05_creator_permissions.sql
