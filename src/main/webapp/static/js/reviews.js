@@ -7,6 +7,11 @@
     }
     const list = document.getElementById("review-list");
     const detail = document.getElementById("review-detail");
+    const form = document.getElementById("review-form");
+    const keywordInput = document.getElementById("review-keyword");
+    const categorySelect = document.getElementById("review-category");
+    const totalEl = document.getElementById("review-total");
+    const emptyEl = document.getElementById("queue-empty");
     const checkAll = document.getElementById("check-all");
     const batchApprove = document.getElementById("batch-approve");
     const batchReject = document.getElementById("batch-reject");
@@ -18,6 +23,8 @@
 
     let currentId = null;
     let pending = null;
+    let total = Number.parseInt(String(totalEl ? totalEl.textContent : "0"), 10) || 0;
+    let refreshSeq = 0;
 
     function items() {
         return Array.from(document.querySelectorAll(".review-item"));
@@ -45,13 +52,51 @@
         }
     }
 
+    function setTotal(value) {
+        total = Math.max(0, value);
+        if (totalEl) {
+            totalEl.textContent = String(total);
+        }
+    }
+
+    function toggleEmpty() {
+        if (emptyEl) {
+            emptyEl.style.display = items().length ? "none" : "";
+        }
+    }
+
+    function syncUrl() {
+        const url = new URL(location.href);
+        const keyword = keywordInput ? keywordInput.value.trim() : "";
+        if (keyword) {
+            url.searchParams.set("keyword", keyword);
+        } else {
+            url.searchParams.delete("keyword");
+        }
+        const category = categorySelect ? categorySelect.value : "";
+        if (category) {
+            url.searchParams.set("categoryId", category);
+        } else {
+            url.searchParams.delete("categoryId");
+        }
+        if (currentId) {
+            url.searchParams.set("id", currentId);
+        } else {
+            url.searchParams.delete("id");
+        }
+        history.replaceState({}, "", url);
+    }
+
     function selectItem(id) {
         currentId = String(id);
         items().forEach((item) => item.classList.toggle("is-selected", item.dataset.id === currentId));
-        const url = new URL(location.href);
-        url.searchParams.set("id", currentId);
-        history.replaceState({}, "", url);
+        syncUrl();
         loadDetail(currentId);
+    }
+
+    function clearDetail() {
+        currentId = null;
+        detail.innerHTML = '<div class="review-placeholder">从左侧选择一篇内容查看详情</div>';
     }
 
     async function loadDetail(id) {
@@ -120,6 +165,104 @@
         });
     }
 
+    function buildItem(row) {
+        const li = document.createElement("li");
+        li.className = "review-item";
+        li.dataset.id = String(row.id);
+        li.tabIndex = 0;
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "review-check";
+        check.value = String(row.id);
+        check.setAttribute("aria-label", "选择 " + (row.title || ""));
+
+        const box = document.createElement("div");
+        box.style.minWidth = "0";
+
+        const title = document.createElement("div");
+        title.className = "review-item-title";
+        title.textContent = row.title || "";
+
+        const meta = document.createElement("div");
+        meta.className = "review-item-meta";
+        [
+            row.authorName || "",
+            row.categoryName || "未分类",
+            QX.formatTime(row.submitTime || row.updateTime)
+        ].forEach(function (text) {
+            const span = document.createElement("span");
+            span.textContent = text;
+            meta.appendChild(span);
+        });
+
+        box.appendChild(title);
+        box.appendChild(meta);
+        li.appendChild(check);
+        li.appendChild(box);
+        return li;
+    }
+
+    function renderList(rows) {
+        list.innerHTML = "";
+        rows.forEach(function (row) {
+            list.appendChild(buildItem(row));
+        });
+        items().forEach(function (item) {
+            item.classList.toggle("is-selected", item.dataset.id === currentId);
+        });
+    }
+
+    async function refreshQueue() {
+        const seq = ++refreshSeq;
+        const params = new URLSearchParams();
+        params.set("page", "1");
+        params.set("size", "30");
+        const keyword = keywordInput ? keywordInput.value.trim() : "";
+        if (keyword) {
+            params.set("keyword", keyword);
+        }
+        const category = categorySelect ? categorySelect.value : "";
+        if (category) {
+            params.set("categoryId", category);
+        }
+        list.setAttribute("aria-busy", "true");
+        try {
+            const data = await QX.api(QX.ctx + "/api/v1/reviews?" + params.toString());
+            if (seq !== refreshSeq) {
+                return;
+            }
+            const rows = data.list || [];
+            const selectedStillListed = rows.some(function (row) {
+                return String(row.id) === currentId;
+            });
+            renderList(rows);
+            setTotal(Number(data.total) || 0);
+            toggleEmpty();
+            if (currentId && !selectedStillListed) {
+                clearDetail();
+            }
+            syncUrl();
+            syncSelection();
+        } catch (e) {
+            if (seq === refreshSeq) {
+                QX.toast(e.message || "加载失败", "error");
+            }
+        } finally {
+            if (seq === refreshSeq) {
+                list.removeAttribute("aria-busy");
+            }
+        }
+    }
+
+    const refreshSoon = typeof QX.debounce === "function" ? QX.debounce(refreshQueue, 280) : (function () {
+        let timer = null;
+        return function () {
+            clearTimeout(timer);
+            timer = setTimeout(refreshQueue, 280);
+        };
+    })();
+
     async function approve(id) {
         const ok = await QX.confirm("通过后内容会立即出现在发现页。", {
             title: "通过这篇内容？",
@@ -133,7 +276,9 @@
             QX.toast("已通过");
             removeItems([Number(id)]);
             detail.innerHTML = '<div class="review-placeholder">已处理</div>';
+            currentId = null;
             syncSelection();
+            syncUrl();
         } catch (e) {
             QX.toast(e.message || "处理失败", "error");
         }
@@ -151,6 +296,8 @@
             await QX.api(QX.ctx + "/api/v1/admin/articles/" + id + "/republish", {method: "POST"});
             QX.toast("已重新上架");
             detail.innerHTML = '<div class="review-placeholder">已处理</div>';
+            currentId = null;
+            syncUrl();
         } catch (e) {
             QX.toast(e.message || "处理失败", "error");
         }
@@ -191,6 +338,8 @@
                 QX.toast("已下架");
                 dialog.close();
                 detail.innerHTML = '<div class="review-placeholder">已处理</div>';
+                currentId = null;
+                syncUrl();
             } else {
                 await QX.api(QX.ctx + "/api/v1/reviews/" + job.id + "/reject",
                     {method: "POST", body: {reason}});
@@ -198,7 +347,9 @@
                 dialog.close();
                 removeItems([Number(job.id)]);
                 detail.innerHTML = '<div class="review-placeholder">已处理</div>';
+                currentId = null;
                 syncSelection();
+                syncUrl();
             }
         } catch (e) {
             QX.toast(e.message || "处理失败", "error");
@@ -237,20 +388,35 @@
     }
 
     function removeItems(ids) {
+        if (!ids.length) {
+            return;
+        }
         const set = new Set(ids.map(Number));
         items().forEach(function (item) {
             if (set.has(Number(item.dataset.id))) {
                 item.remove();
             }
         });
-        const count = document.querySelector(".review-list-head .muted");
-        if (count) {
-            count.textContent = String(items().length);
-        }
-        if (!items().length && !document.querySelector(".queue-empty")) {
-            failures.insertAdjacentHTML("afterend",
-                '<div class="qx-empty queue-empty" style="padding:40px 8px"><h2>队列清空了</h2><p>新的内容提交后会出现在这里。</p></div>');
-        }
+        setTotal(total - ids.length);
+        toggleEmpty();
+    }
+
+    function onFilterChanged() {
+        refreshSoon();
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            refreshQueue();
+        });
+    }
+    if (keywordInput) {
+        keywordInput.addEventListener("input", onFilterChanged);
+        keywordInput.addEventListener("search", onFilterChanged);
+    }
+    if (categorySelect) {
+        categorySelect.addEventListener("change", refreshQueue);
     }
 
     list.addEventListener("click", function (e) {

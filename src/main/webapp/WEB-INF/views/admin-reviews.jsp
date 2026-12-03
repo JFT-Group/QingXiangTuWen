@@ -76,12 +76,10 @@
                     </c:forEach>
                 </ul>
 
-                <c:if test="${empty queue.list}">
-                    <div class="qx-empty" style="padding:48px 12px">
-                        <h2>队列清空了</h2>
-                        <p>新的内容提交后会出现在这里。</p>
-                    </div>
-                </c:if>
+                <div class="qx-empty queue-empty" id="queue-empty" style="padding:48px 12px;${empty queue.list ? '' : 'display:none'}">
+                    <h2>队列清空了</h2>
+                    <p>新的内容提交后会出现在这里。</p>
+                </div>
             </section>
 
             <section class="review-detail" id="review-detail" aria-live="polite">
