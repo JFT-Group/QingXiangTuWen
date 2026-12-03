@@ -119,6 +119,18 @@
                 + " · " + QX.escape(QX.formatTime(log.createTime)) + '</span></div>';
         }).join("");
 
+        const mediaType = (a.mediaType || "TEXT").toUpperCase();
+        const mediaUrls = a.mediaUrls || [];
+        let mediaHtml = "";
+        if (mediaType === "IMAGE" && mediaUrls.length) {
+            mediaHtml = '<div class="review-media-grid">' + mediaUrls.map(function (url) {
+                return '<img src="' + QX.ctx + QX.escape(url) + '" alt="" loading="lazy">';
+            }).join("") + '</div>';
+        } else if (mediaType === "VIDEO" && mediaUrls.length) {
+            mediaHtml = '<video class="review-media-video" controls preload="metadata" src="'
+                + QX.ctx + QX.escape(mediaUrls[0]) + '"></video>';
+        }
+
         let actions = "";
         if (a.status === "PENDING") {
             actions = '<button class="qx-btn qx-btn-fill" type="button" data-act="reject">驳回</button>'
@@ -139,9 +151,10 @@
             + '<span>' + QX.escape(a.categoryName || "未分类") + '</span>'
             + '<span>' + QX.escape(QX.formatTime(a.submitTime || a.updateTime)) + '</span>'
             + '</div></div>'
-            + '<div class="review-cover" style="background:' + QX.escape(a.coverColor || "#15803d") + '">'
-            + '<strong>' + QX.escape(a.title) + '</strong></div>'
+            + (mediaHtml ? '' : ('<div class="review-cover" style="background:' + QX.escape(a.coverColor || "#15803d") + '">'
+            + '<strong>' + QX.escape(a.title) + '</strong></div>'))
             + '</div>'
+            + mediaHtml
             + '<div class="review-content">' + (a.content || "") + '</div>'
             + (a.rejectReason ? '<div class="detail-reason">' + QX.escape(a.rejectReason) + '</div>' : '')
             + '<div class="review-logs"><h3>审核记录</h3>'
