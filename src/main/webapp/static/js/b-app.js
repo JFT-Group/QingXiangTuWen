@@ -398,7 +398,13 @@
             close();
         });
         window.addEventListener("resize", close);
-        window.addEventListener("scroll", close, true);
+        window.addEventListener("scroll", function (event) {
+            // 弹层内部滚动（滚轮/拖滚动条）不应该把自己关掉
+            if (popup.contains(event.target)) {
+                return;
+            }
+            close();
+        }, true);
 
         pickerInstances.set(select, {sync: sync, close: close});
         sync();
