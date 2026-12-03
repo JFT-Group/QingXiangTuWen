@@ -60,6 +60,9 @@ mvn -B -Prun package cargo:run
 `sql/04_seed.sql`、`sql/04_seed_b.sql`、`sql/05_creator_permissions.sql`；复制
 `src/main/resources/common/db.properties.example` 为 `db.properties` 并填本机 MySQL 密码。
 
+> 已有库升级：先执行 `sql/02b_media.sql`（幂等补 `media_type/media_urls/cover_url`），再执行
+> `sql/02c_category_reuse.sql`（补分类生成列与唯一键）。两个脚本均可重复执行。
+
 > 说明：`sql/03_social.sql` 由成员 C 新增，合并前请 A review。
 
 ### 用 IDEA 运行（组员机器）
