@@ -34,6 +34,8 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
                 审核工作台
             </a>
+        </c:if>
+        <c:if test="${loginUser.hasPermission('category:manage')}">
             <a class="side-item ${active == 'categories' ? 'is-active' : ''}" href="${ctx}/admin/categories">
                 <svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>
                 分类管理
