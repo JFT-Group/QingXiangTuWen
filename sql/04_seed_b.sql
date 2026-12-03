@@ -1,6 +1,6 @@
 -- ============================================================
 -- 轻享图文 · 模块 B 种子数据（分类 + 演示文章 + 审核流水）
--- 执行顺序：01_core.sql -> 02_content.sql -> 04_seed.sql -> 本文件 -> 05_creator_permissions.sql
+-- 执行顺序：01_core.sql -> 02_content.sql -> 03_social.sql -> 04_seed.sql -> 本文件 -> 05_creator_permissions.sql
 -- ============================================================
 SET NAMES utf8mb4;
 USE qingxiang;
@@ -8,9 +8,18 @@ USE qingxiang;
 SET @creator_id = (SELECT id FROM sys_user WHERE username = 'creator' AND deleted = 0 LIMIT 1);
 SET @reviewer_id = (SELECT id FROM sys_user WHERE username = 'reviewer' AND deleted = 0 LIMIT 1);
 
+-- 先清 C 的互动数据，否则 article_like/favorite/comment/reader_feedback 的
+-- ON DELETE RESTRICT 会让 DELETE FROM article 报 1451。
+SET FOREIGN_KEY_CHECKS = 0;
+DELETE FROM article_like;
+DELETE FROM article_favorite;
+DELETE FROM comment;
+DELETE FROM reader_feedback;
+DELETE FROM user_follow;
 DELETE FROM article_review;
 DELETE FROM article;
 DELETE FROM category;
+SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO category (id, parent_id, name, level, sort, status) VALUES
     (1, 0, '美食', 1, 1, 1),
