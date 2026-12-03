@@ -2399,3 +2399,13 @@ dialog.qx-dialog::backdrop {
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+/* 左侧索引未读红点 */
+.side-dot {
+    margin-left: auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-strong);
+    box-shadow: 0 0 0 4px rgba(255, 46, 77, 0.12);
+}

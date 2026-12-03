@@ -15,6 +15,9 @@
         <a class="side-item ${active == 'notifications' ? 'is-active' : ''}" href="${ctx}/notifications">
             <svg class="icon" aria-hidden="true"><use href="#i-message"/></svg>
             通知
+            <c:if test="${navUnreadCount > 0}">
+                <span class="side-dot" role="status" aria-label="有未读通知"></span>
+            </c:if>
         </a>
         <c:if test="${loginUser.hasPermission('article:create')}">
             <a class="side-item ${active == 'mine' ? 'is-active' : ''}" href="${ctx}/creator/mine">
