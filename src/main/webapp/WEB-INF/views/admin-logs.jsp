@@ -98,17 +98,19 @@
                     <tbody>
                     <c:forEach var="row" items="${logs}">
                         <tr>
-                            <td class="cat-count">${row.createTimeText}</td>
+                            <td class="cat-count cell-nowrap">${row.createTimeText}</td>
                             <td>
                                 <c:out value="${empty row.operatorName ? row.operatorId : row.operatorName}"/>
                             </td>
-                            <td><code class="perm-tag">${fn:escapeXml(row.action)}</code></td>
-                            <td class="cat-count">
-                                ${fn:escapeXml(row.targetType)}<c:if test="${row.targetId > 0}"> #${row.targetId}</c:if>
+                            <td class="cell-nowrap" title="${fn:escapeXml(row.action)}">
+                                <span class="perm-tag">${fn:escapeXml(row.actionText)}</span>
+                            </td>
+                            <td class="cat-count cell-nowrap">
+                                ${fn:escapeXml(row.targetTypeText)}<c:if test="${row.targetId > 0}"> #${row.targetId}</c:if>
                             </td>
                             <td>
                                 <span class="cat-status ${row.result == 'FAIL' ? 'is-off' : ''}">
-                                    <span class="dot"></span>${row.result}
+                                    <span class="dot"></span>${fn:escapeXml(row.resultText)}
                                 </span>
                             </td>
                             <td>

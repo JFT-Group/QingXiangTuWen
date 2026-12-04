@@ -62,16 +62,16 @@
             </p>
 
             <div class="cat-table-wrap">
-                <table class="cat-table">
+                <table class="cat-table admin-table">
                     <thead>
                     <tr>
-                        <th style="width:20%">账号</th>
-                        <th>昵称</th>
-                        <th>初始角色</th>
-                        <th style="width:26%">权限</th>
-                        <th>状态</th>
-                        <th>注册时间</th>
-                        <th style="text-align:right">操作</th>
+                        <th style="width:96px">账号</th>
+                        <th style="width:96px">昵称</th>
+                        <th style="width:84px">初始角色</th>
+                        <th>权限</th>
+                        <th style="width:76px">状态</th>
+                        <th style="width:142px">注册时间</th>
+                        <th style="width:154px;text-align:right">操作</th>
                     </tr>
                     </thead>
                     <tbody id="user-body">
@@ -81,31 +81,31 @@
                             data-nickname="${fn:escapeXml(row.nickname)}"
                             data-role="${row.roleCode}"
                             data-status="${row.status}">
-                            <td><strong><c:out value="${row.username}"/></strong></td>
-                            <td><c:out value="${row.nickname}"/></td>
-                            <td><c:out value="${row.roleName}"/></td>
+                            <td class="cell-nowrap"><strong><c:out value="${row.username}"/></strong></td>
+                            <td class="cell-nick" title="${fn:escapeXml(row.nickname)}"><c:out value="${row.nickname}"/></td>
+                            <td class="cell-nowrap"><c:out value="${row.roleName}"/></td>
                             <td class="perm-cell">
                                 <c:choose>
-                                    <c:when test="${empty row.permissions}">
+                                    <c:when test="${empty row.permissionChips}">
                                         <span class="perm-none">无（仅浏览与互动）</span>
                                     </c:when>
                                     <c:otherwise>
-                                        <c:forEach var="code" items="${row.permissions}" varStatus="st">
-                                            <span class="perm-tag">${fn:escapeXml(code)}</span>
+                                        <c:forEach var="chip" items="${row.permissionChips}">
+                                            <span class="perm-tag" title="${fn:escapeXml(chip.name)}">${fn:escapeXml(chip.shortName)}</span>
                                         </c:forEach>
                                     </c:otherwise>
                                 </c:choose>
                             </td>
-                            <td>
+                            <td class="cell-nowrap">
                                 <span class="cat-status ${row.status == 'DISABLED' ? 'is-off' : ''}">
                                     <span class="dot"></span>
                                     ${row.status == 'ACTIVE' ? '正常' : '已停用'}
                                 </span>
                                 <c:if test="${row.status == 'DISABLED' && not empty row.statusReason}">
-                                    <span class="perm-none"><c:out value="${row.statusReason}"/></span>
+                                    <span class="perm-none" title="${fn:escapeXml(row.statusReason)}"><c:out value="${row.statusReason}"/></span>
                                 </c:if>
                             </td>
-                            <td class="cat-count">${row.createTimeText}</td>
+                            <td class="cat-count cell-nowrap">${row.createTimeText}</td>
                             <td>
                                 <div class="cat-actions">
                                     <button class="qx-icon-btn" type="button" data-act="permissions"
@@ -216,7 +216,6 @@
                             <strong><c:out value="${perm.name}"/></strong>
                             <span class="hint"><c:out value="${perm.description}"/></span>
                         </span>
-                        <code><c:out value="${perm.code}"/></code>
                     </label>
                 </c:forEach>
             </div>

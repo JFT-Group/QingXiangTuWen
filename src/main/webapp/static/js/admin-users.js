@@ -72,10 +72,11 @@
         return params;
     }
 
-    function tag(code) {
+    function tag(chip) {
         const span = document.createElement("span");
         span.className = "perm-tag";
-        span.textContent = code;
+        span.title = chip.name || "";
+        span.textContent = chip.shortName || chip.name || "";
         return span;
     }
 
@@ -100,30 +101,36 @@
         tr.dataset.status = row.status || "ACTIVE";
 
         const username = document.createElement("td");
+        username.className = "cell-nowrap";
         const strong = document.createElement("strong");
         strong.textContent = row.username || "";
         username.appendChild(strong);
 
         const nickname = document.createElement("td");
+        nickname.className = "cell-nick";
+        nickname.title = row.nickname || "";
         nickname.textContent = row.nickname || "";
 
         const role = document.createElement("td");
+        role.className = "cell-nowrap";
         role.textContent = row.roleName || row.roleCode || "";
 
         const perms = document.createElement("td");
         perms.className = "perm-cell";
-        if (!row.permissions || row.permissions.length === 0) {
+        const chips = row.permissionChips || [];
+        if (chips.length === 0) {
             const none = document.createElement("span");
             none.className = "perm-none";
             none.textContent = "无（仅浏览与互动）";
             perms.appendChild(none);
         } else {
-            row.permissions.forEach(function (code) {
-                perms.appendChild(tag(code));
+            chips.forEach(function (chip) {
+                perms.appendChild(tag(chip));
             });
         }
 
         const status = document.createElement("td");
+        status.className = "cell-nowrap";
         const chip = document.createElement("span");
         chip.className = "cat-status" + (row.status === "DISABLED" ? " is-off" : "");
         const dot = document.createElement("span");
@@ -139,7 +146,7 @@
         }
 
         const created = document.createElement("td");
-        created.className = "cat-count";
+        created.className = "cat-count cell-nowrap";
         created.textContent = row.createTimeText || "";
 
         const actions = document.createElement("td");

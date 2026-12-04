@@ -2572,6 +2572,27 @@ dialog.qx-dialog::backdrop {
 
 /* ---------------- 账号与权限 / 操作日志 ---------------- */
 
+/* 固定列宽：权限列拿剩余宽度，超出就在单元格内横向滚动，绝不换行 */
+.admin-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.admin-table th,
+.admin-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.admin-table .cat-actions {
+    gap: 2px;
+    justify-content: flex-end;
+}
+
+.admin-table td:not(.perm-cell) {
+    overflow: hidden;
+}
+
 #perm-dialog {
     width: min(760px, calc(100vw - 32px));
 }
@@ -2620,19 +2641,33 @@ dialog.qx-dialog::backdrop {
 
 .perm-cell {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.cell-nowrap {
+    white-space: nowrap;
+}
+
+.cell-nick {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .perm-tag {
     display: inline-block;
-    padding: 1px 6px;
+    padding: 1px 4px;
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.04);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
     color: #333;
     white-space: nowrap;
+    flex: none;
 }
 
 .perm-none {

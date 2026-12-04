@@ -15,7 +15,9 @@ import com.qingxiang.mapper.SysUserMapper;
 import com.qingxiang.mapper.UserPermissionMapper;
 import com.qingxiang.util.PageUtil;
 import com.qingxiang.util.PasswordUtil;
+import com.qingxiang.util.PermissionCatalog;
 import com.qingxiang.vo.AdminUserVO;
+import com.qingxiang.vo.PermissionChipVO;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,6 +75,7 @@ public class UserAdminService {
         SysUser user = requireUser(id);
         AdminUserVO vo = toVO(user);
         vo.setPermissions(permissionAdminService.codesOf(user.getId()));
+        vo.setPermissionChips(chipsOf(vo.getPermissions()));
         return vo;
     }
 
@@ -109,7 +112,7 @@ public class UserAdminService {
         permissionAdminService.seedFromRole(user.getId(),
                 userService.roleTemplateCodes(role.getId()));
         operationLogService.record(operator, "USER_CREATE", "USER", user.getId(),
-                "SUCCESS", null, "username=" + user.getUsername() + " template=" + role.getCode());
+                "SUCCESS", null, "用户名 " + user.getUsername() + "，初始模板 " + role.getName());
         return detail(user.getId());
     }
 
@@ -127,7 +130,7 @@ public class UserAdminService {
                 .set(nickname != null, SysUser::getNickname, nickname)
                 .set(request.getBio() != null, SysUser::getBio, bio == null || bio.isEmpty() ? null : bio));
         operationLogService.record(operator, "USER_UPDATE", "USER", target.getId(),
-                "SUCCESS", null, "nickname=" + nickname);
+                "SUCCESS", null, "昵称改为 " + (nickname == null ? target.getNickname() : nickname));
         return detail(target.getId());
     }
 
@@ -162,7 +165,7 @@ public class UserAdminService {
         permissionAdminService.bumpSessionVersion(target.getId());
         operationLogService.record(operator,
                 targetStatus == STATUS_DISABLED ? "USER_DISABLE" : "USER_ENABLE",
-                "USER", target.getId(), "SUCCESS", reason, "username=" + target.getUsername());
+                "USER", target.getId(), "SUCCESS", reason, "用户名 " + target.getUsername());
         return detail(target.getId());
     }
 
@@ -184,7 +187,7 @@ public class UserAdminService {
                 .set(SysUser::getDeleted, 1));
         permissionAdminService.bumpSessionVersion(target.getId());
         operationLogService.record(operator, "USER_DELETE", "USER", target.getId(),
-                "SUCCESS", cleanReason, "username=" + target.getUsername());
+                "SUCCESS", cleanReason, "用户名 " + target.getUsername());
     }
 
     /** 目标账号是否是最后一名 user:manage 持有者；是则拒绝停用/删除。 */
@@ -210,8 +213,23 @@ public class UserAdminService {
             byUser.computeIfAbsent(row.getUserId(), key -> new LinkedHashSet<>()).add(row.getCode());
         }
         for (AdminUserVO row : rows) {
-            row.setPermissions(new ArrayList<>(byUser.getOrDefault(row.getId(), Set.of())));
+            List<String> codes = new ArrayList<>(byUser.getOrDefault(row.getId(), Set.of()));
+            row.setPermissions(codes);
+            row.setPermissionChips(chipsOf(codes));
         }
+    }
+
+    /** 权限码 → 展示标签（短标签 + 完整名），页面不显示 code。 */
+    private List<PermissionChipVO> chipsOf(List<String> codes) {
+        List<PermissionChipVO> chips = new ArrayList<>();
+        if (codes == null) {
+            return chips;
+        }
+        for (String code : codes) {
+            chips.add(new PermissionChipVO(code,
+                    PermissionCatalog.shortName(code), PermissionCatalog.nameOf(code)));
+        }
+        return chips;
     }
 
     private AdminUserVO toVO(SysUser user) {

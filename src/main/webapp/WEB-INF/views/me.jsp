@@ -52,6 +52,7 @@
                         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-edit"/></svg>
                         编辑资料
                     </button>
+                    <a class="qx-btn qx-btn-ghost" href="${ctx}/me/password">修改密码</a>
                 </div>
             </section>
 
@@ -87,32 +88,6 @@
                     <div class="form-actions">
                         <button class="qx-btn qx-btn-ghost" type="button" id="profile-cancel">取消</button>
                         <button class="qx-btn qx-btn-primary" type="submit" id="profile-save">保存</button>
-                    </div>
-                </form>
-            </section>
-
-            <section class="panel" aria-labelledby="pwd-title">
-                <h2 id="pwd-title">修改密码</h2>
-                <p class="muted">改完会用新密码重新登录；其他设备上的旧会话同时失效。</p>
-                <form class="account-form" id="password-form" novalidate>
-                    <label for="pwd-old">
-                        原密码
-                        <input id="pwd-old" name="oldPassword" type="password" maxlength="72"
-                               autocomplete="current-password" required>
-                    </label>
-                    <label for="pwd-new">
-                        新密码
-                        <input id="pwd-new" name="newPassword" type="password" minlength="6" maxlength="72"
-                               autocomplete="new-password" required>
-                        <span class="muted">6–72 位，不能与原密码相同。</span>
-                    </label>
-                    <label for="pwd-confirm">
-                        确认新密码
-                        <input id="pwd-confirm" type="password" minlength="6" maxlength="72"
-                               autocomplete="new-password" required>
-                    </label>
-                    <div class="form-actions">
-                        <button class="qx-btn qx-btn-primary" type="submit" id="pwd-save">修改密码</button>
                     </div>
                 </form>
             </section>

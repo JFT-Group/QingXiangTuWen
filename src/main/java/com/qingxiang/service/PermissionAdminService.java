@@ -103,9 +103,31 @@ public class PermissionAdminService {
 
         bumpSessionVersion(target.getId());
         operationLogService.record(operator, "USER_PERMISSION_UPDATE", "USER", target.getId(),
-                "SUCCESS", null,
-                "granted=" + added + " revoked=" + removed);
+                "SUCCESS", null, describeChange(added, removed));
         return codesOf(userId);
+    }
+
+    /** 日志 detail 说人话：授予「审核图文」，收回「分类管理」。 */
+    private String describeChange(List<String> added, List<String> removed) {
+        StringBuilder text = new StringBuilder();
+        if (!added.isEmpty()) {
+            text.append("授予 ").append(names(added));
+        }
+        if (!removed.isEmpty()) {
+            if (text.length() > 0) {
+                text.append("；");
+            }
+            text.append("收回 ").append(names(removed));
+        }
+        return text.toString();
+    }
+
+    private String names(List<String> codes) {
+        List<String> names = new ArrayList<>();
+        for (String code : codes) {
+            names.add(PermissionCatalog.nameOf(code));
+        }
+        return String.join("、", names);
     }
 
     /** 新建账号时按角色模板复制一份初始权限；READER 模板为空 = 权限最小。 */

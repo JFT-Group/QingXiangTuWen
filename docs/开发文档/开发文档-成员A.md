@@ -346,7 +346,8 @@ erDiagram
 - 自锁保护：`replace` 移除自己的 `user:manage` → 403；移除目标后 `countHolders("user:manage") <= 1` → 400。`UserAdminService` 停用 / 删除复用同一判据。
 - 登录被拒带原因：`AuthService.login` 读 `status_reason`，「账号已停用：多次发布违规内容」。
 - 日志补全：`LOGIN` / `LOGOUT`（AuthController）、`CATEGORY_CREATE|UPDATE|SORT|STATUS|DELETE`（CategoryApiController）、`USER_*`、`USER_PERMISSION_UPDATE`；日志表只追加，接口只读。
-- 页面：`/admin/users`（筛选 + 列表 + 新增/编辑/停用/删除 + 权限勾选弹层，动作后走 API 局部刷新，不整页 reload）、`/admin/logs`（时间/动作/对象/操作人筛选）；侧栏按 `user:manage`、`log:view` 显隐；`/me` 增加改密面板。
+- 页面：`/admin/users`（筛选 + 列表 + 新增/编辑/停用/删除 + 权限勾选弹层，动作后走 API 局部刷新，不整页 reload）、`/admin/logs`（时间/动作/对象/操作人筛选）、`/me/password`（账号中心子页面，按任务页用返回、不显侧栏）；侧栏按 `user:manage`、`log:view` 显隐；账号中心顶部提供「修改密码」入口。
+- 展示口径：列表和权限弹层一律用中文名（短标签 2–3 字 + 完整名 title），页面不出现 `article:review` 这类权限码；操作日志的动作/对象也翻成中文（`ARTICLE_APPROVE` → 文章通过）。
 - 列表权限一次性 `selectByUserIds` 批量取，避免 N+1。
 - 注意点：`AdminUserVO.status` 是字符串（ACTIVE/DISABLED），`SysUserMapper.xml` 用 `CASE WHEN u.status = 1` 输出，直接选 `u.status` 会渲染成「已停用」。
 

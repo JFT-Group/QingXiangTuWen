@@ -74,7 +74,8 @@ public class CategoryApiController {
                                               @Valid @RequestBody CategoryStatusRequest request) {
         categoryService.updateStatus(id, request.getStatus());
         operationLogService.record(CurrentUser.get(), "CATEGORY_STATUS", "CATEGORY",
-                id, "SUCCESS", null, "status=" + request.getStatus());
+                id, "SUCCESS", null,
+                "ENABLED".equals(request.getStatus()) ? "启用" : "停用");
         return Result.ok(Map.of("id", id, "status", request.getStatus()));
     }
 
@@ -94,7 +95,8 @@ public class CategoryApiController {
                                             @RequestParam(defaultValue = "up") String direction) {
         boolean moved = categoryService.move(id, direction);
         operationLogService.record(CurrentUser.get(), "CATEGORY_SORT", "CATEGORY",
-                id, "SUCCESS", null, "direction=" + direction + " moved=" + moved);
+                id, "SUCCESS", null,
+                ("up".equals(direction) ? "上移" : "下移") + (moved ? "" : "（已在最前/最后）"));
         return Result.ok(Map.of("id", id, "moved", moved));
     }
 }

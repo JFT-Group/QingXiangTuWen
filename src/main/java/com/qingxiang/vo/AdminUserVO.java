@@ -35,6 +35,9 @@ public class AdminUserVO {
 
     private List<String> permissions;
 
+    /** 列表展示用：短标签 + 完整名，避免页面出现权限码。 */
+    private List<PermissionChipVO> permissionChips;
+
     /** 页面直接展示，避免 JSP 里做日期格式化的方言依赖。 */
     public String getCreateTimeText() {
         return createTime == null ? ""

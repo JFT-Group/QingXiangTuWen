@@ -15,6 +15,7 @@ public final class PermissionCatalog {
 
     private static final Map<String, CapabilityVO> BY_CODE = new LinkedHashMap<>();
     private static final Map<String, String> GROUP_BY_CODE = new LinkedHashMap<>();
+    private static final Map<String, String> SHORT_BY_CODE = new LinkedHashMap<>();
     private static final List<CapabilityVO> READER = List.of(
             new CapabilityVO("浏览发现", "看已发布的图文，按分类和关键词找内容"),
             new CapabilityVO("点赞收藏", "喜欢就点亮，收藏随时回看"),
@@ -45,6 +46,40 @@ public final class PermissionCatalog {
         GROUP_BY_CODE.put("category:manage", "分类");
         GROUP_BY_CODE.put("user:manage", "账号");
         GROUP_BY_CODE.put("log:view", "日志");
+        SHORT_BY_CODE.put("article:create", "发布");
+        SHORT_BY_CODE.put("article:update", "编辑");
+        SHORT_BY_CODE.put("article:delete", "删除");
+        SHORT_BY_CODE.put("article:submit", "送审");
+        SHORT_BY_CODE.put("article:review", "审核");
+        SHORT_BY_CODE.put("article:batch", "批量");
+        SHORT_BY_CODE.put("article:unpublish", "上下架");
+        SHORT_BY_CODE.put("comment:manage", "评论");
+        SHORT_BY_CODE.put("category:manage", "分类");
+        SHORT_BY_CODE.put("user:manage", "账号");
+        SHORT_BY_CODE.put("log:view", "日志");
+    }
+
+    /** 列表里的短标签（2–3 字），保证权限列一行放得下；完整说明走 title。 */
+    public static String shortName(String code) {
+        return SHORT_BY_CODE.getOrDefault(code, code);
+    }
+
+    /** 完整中文名，如「发布图文」。 */
+    public static String nameOf(String code) {
+        CapabilityVO capability = BY_CODE.get(code);
+        return capability == null ? code : capability.getTitle();
+    }
+
+    /** 账号列表用的权限标签：短标签在前，完整名给 title。 */
+    public static List<String> shortNames(java.util.Collection<String> codes) {
+        List<String> list = new ArrayList<>();
+        if (codes == null) {
+            return list;
+        }
+        for (String code : codes) {
+            list.add(shortName(code));
+        }
+        return list;
     }
 
     /** 全部可授予的权限码，顺序固定，供授予页按分组渲染。 */
