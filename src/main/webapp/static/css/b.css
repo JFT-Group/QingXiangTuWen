@@ -2604,10 +2604,28 @@ dialog.qx-dialog::backdrop {
     white-space: nowrap;
 }
 
+/* 账号列：定长、不滚动、整段显示（用户名短，116px 足够；真超长走悬停 title） */
+.admin-table td.cell-account {
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 编辑账号时的只读用户名：就是一行字，没有输入框、没有光标 */
+.qx-field .field-static {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+    cursor: default;
+}
+
 /* 窄屏：表格保持最小宽度，外层横向滚动（手机上不硬挤列） */
 @media (max-width: 900px) {
     .admin-table.users-table {
-        min-width: 760px;
+        min-width: 880px;
     }
 
     .admin-table.log-table {

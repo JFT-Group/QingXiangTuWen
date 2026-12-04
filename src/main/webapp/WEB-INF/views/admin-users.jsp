@@ -64,12 +64,12 @@
                 <table class="cat-table admin-table users-table">
                     <thead>
                     <tr>
-                        <th style="width:88px">账号</th>
+                        <th class="cell-account" style="width:116px">账号</th>
                         <th class="col-nick" style="width:92px">昵称</th>
                         <th class="col-role" style="width:80px">初始角色</th>
-                        <th style="width:calc(100% - 666px)">权限</th>
-                        <th style="width:68px">状态</th>
-                        <th class="cell-time" style="width:calc(13em + 20px)">注册时间</th>
+                        <th style="width:calc(100% - 694px)">权限</th>
+                        <th style="width:84px">状态</th>
+                        <th class="cell-time" style="width:168px">注册时间</th>
                         <th style="width:154px;text-align:right">操作</th>
                     </tr>
                     </thead>
@@ -80,7 +80,7 @@
                             data-nickname="${fn:escapeXml(row.nickname)}"
                             data-role="${row.roleCode}"
                             data-status="${row.status}">
-                            <td class="cell-nowrap"><strong><c:out value="${row.username}"/></strong></td>
+                            <td class="cell-account cell-nowrap" title="${fn:escapeXml(row.username)}"><strong><c:out value="${row.username}"/></strong></td>
                             <td class="cell-nick" title="${fn:escapeXml(row.nickname)}"><c:out value="${row.nickname}"/></td>
                             <td class="cell-nowrap"><c:out value="${row.roleName}"/></td>
                             <td class="perm-cell">
@@ -166,10 +166,11 @@
         </div>
         <div class="dialog-body">
             <input type="hidden" id="user-id">
-            <label class="qx-field">
+            <div class="qx-field">
                 <span>用户名</span>
                 <input type="text" id="user-username" maxlength="50" placeholder="4–50 位字母、数字或下划线">
-            </label>
+                <div class="field-static" id="user-username-text" hidden></div>
+            </div>
             <label class="qx-field" id="user-password-field">
                 <span>初始密码</span>
                 <input type="password" id="user-password" maxlength="72" autocomplete="new-password"

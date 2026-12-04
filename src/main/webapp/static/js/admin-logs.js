@@ -19,6 +19,76 @@
     const emptyBox = document.getElementById("log-empty");
     const PAGE_SIZE = 30;
 
+    /* ---------------- 动作 ↔ 对象 联动 ----------------
+       动作决定对象：登录只可能是账号，评论隐藏只可能是评论，选完就不再让人挑一个不可能的组合。 */
+    const ACTION_TARGET = {};
+    if (actionSelect) {
+        Array.prototype.forEach.call(actionSelect.options, function (opt) {
+            const target = opt.dataset ? opt.dataset.target : "";
+            if (target) {
+                ACTION_TARGET[opt.value] = target;
+            }
+        });
+    }
+
+    function filterOptions(select, keep) {
+        Array.prototype.forEach.call(select.options, function (opt) {
+            opt.hidden = !keep(opt);
+        });
+    }
+
+    function syncPickers() {
+        if (typeof QX.syncSelect !== "function") {
+            return;
+        }
+        if (actionSelect) {
+            QX.syncSelect(actionSelect);
+        }
+        if (targetSelect) {
+            QX.syncSelect(targetSelect);
+        }
+    }
+
+    /** 选动作：对象只剩那个唯一可能的值；动作选「全部」时恢复全量。 */
+    function applyAction(action) {
+        if (!targetSelect) {
+            return;
+        }
+        const target = ACTION_TARGET[action] || "";
+        if (!target) {
+            filterOptions(targetSelect, function () {
+                return true;
+            });
+            return;
+        }
+        filterOptions(targetSelect, function (opt) {
+            return opt.value === target;
+        });
+        targetSelect.value = target;
+    }
+
+    /** 选对象：动作只保留该对象会产生的动作；和当前动作冲突时把动作退回「全部」。 */
+    function applyTarget(target) {
+        if (!actionSelect) {
+            return;
+        }
+        filterOptions(actionSelect, function (opt) {
+            return !opt.value || !opt.dataset.target || !target || opt.dataset.target === target;
+        });
+        if (target && actionSelect.value && ACTION_TARGET[actionSelect.value] !== target) {
+            actionSelect.value = "";
+        }
+    }
+
+    if (actionSelect && actionSelect.value) {
+        applyAction(actionSelect.value);
+    } else if (targetSelect && targetSelect.value) {
+        applyTarget(targetSelect.value);
+    }
+    if (actionSelect || targetSelect) {
+        syncPickers();
+    }
+
     let page = 1;
     let seq = 0;
 
@@ -170,11 +240,28 @@
     if (operatorInput) {
         operatorInput.addEventListener("input", filterSoon);
     }
-    [fromInput, toInput, actionSelect, targetSelect].forEach(function (node) {
+    [fromInput, toInput].forEach(function (node) {
         if (node) {
             node.addEventListener("change", filterNow);
         }
     });
+    if (actionSelect) {
+        actionSelect.addEventListener("change", function () {
+            applyAction(actionSelect.value);
+            if (targetSelect) {
+                applyTarget(targetSelect.value);
+            }
+            syncPickers();
+            filterNow();
+        });
+    }
+    if (targetSelect) {
+        targetSelect.addEventListener("change", function () {
+            applyTarget(targetSelect.value);
+            syncPickers();
+            filterNow();
+        });
+    }
     if (form) {
         form.addEventListener("submit", function (event) {
             event.preventDefault();

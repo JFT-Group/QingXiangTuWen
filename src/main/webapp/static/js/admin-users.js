@@ -11,6 +11,7 @@
     const userTitle = document.getElementById("user-dialog-title");
     const idInput = document.getElementById("user-id");
     const usernameInput = document.getElementById("user-username");
+    const usernameText = document.getElementById("user-username-text");
     const passwordInput = document.getElementById("user-password");
     const passwordField = document.getElementById("user-password-field");
     const nicknameInput = document.getElementById("user-nickname");
@@ -149,6 +150,8 @@
         tr.dataset.status = row.status || "ACTIVE";
 
         const username = document.createElement("td");
+        username.className = "cell-account cell-nowrap";
+        username.title = row.username || "";
         const strong = document.createElement("strong");
         strong.textContent = row.username || "";
         username.appendChild(strong);
@@ -270,7 +273,8 @@
     document.getElementById("user-add").addEventListener("click", function () {
         userTitle.textContent = "新增账号";
         idInput.value = "";
-        usernameInput.disabled = false;
+        usernameInput.hidden = false;
+        usernameText.hidden = true;
         usernameInput.value = "";
         passwordInput.value = "";
         nicknameInput.value = "";
@@ -283,8 +287,9 @@
     function openEdit(tr) {
         userTitle.textContent = "编辑账号";
         idInput.value = tr.dataset.id;
-        usernameInput.value = tr.dataset.username;
-        usernameInput.disabled = true;
+        usernameInput.hidden = true;
+        usernameText.hidden = false;
+        usernameText.textContent = tr.dataset.username || "";
         nicknameInput.value = tr.dataset.nickname;
         passwordField.hidden = true;
         roleField.hidden = true;

@@ -41,27 +41,27 @@
                     <span>动作</span>
                     <select name="action" id="log-action">
                         <option value="">全部</option>
-                        <option value="LOGIN" ${action == 'LOGIN' ? 'selected' : ''}>登录</option>
-                        <option value="LOGOUT" ${action == 'LOGOUT' ? 'selected' : ''}>退出</option>
-                        <option value="ARTICLE_APPROVE" ${action == 'ARTICLE_APPROVE' ? 'selected' : ''}>文章通过</option>
-                        <option value="ARTICLE_REJECT" ${action == 'ARTICLE_REJECT' ? 'selected' : ''}>文章驳回</option>
-                        <option value="ARTICLE_UNPUBLISH" ${action == 'ARTICLE_UNPUBLISH' ? 'selected' : ''}>文章下架</option>
-                        <option value="ARTICLE_REPUBLISH" ${action == 'ARTICLE_REPUBLISH' ? 'selected' : ''}>文章重新上架</option>
-                        <option value="ARTICLE_DELETE" ${action == 'ARTICLE_DELETE' ? 'selected' : ''}>文章删除</option>
-                        <option value="COMMENT_HIDE" ${action == 'COMMENT_HIDE' ? 'selected' : ''}>评论隐藏</option>
-                        <option value="COMMENT_RESTORE" ${action == 'COMMENT_RESTORE' ? 'selected' : ''}>评论恢复</option>
-                        <option value="COMMENT_DELETE" ${action == 'COMMENT_DELETE' ? 'selected' : ''}>评论删除</option>
-                        <option value="CATEGORY_CREATE" ${action == 'CATEGORY_CREATE' ? 'selected' : ''}>分类新增</option>
-                        <option value="CATEGORY_UPDATE" ${action == 'CATEGORY_UPDATE' ? 'selected' : ''}>分类编辑</option>
-                        <option value="CATEGORY_SORT" ${action == 'CATEGORY_SORT' ? 'selected' : ''}>分类排序</option>
-                        <option value="CATEGORY_STATUS" ${action == 'CATEGORY_STATUS' ? 'selected' : ''}>分类启停</option>
-                        <option value="CATEGORY_DELETE" ${action == 'CATEGORY_DELETE' ? 'selected' : ''}>分类删除</option>
-                        <option value="USER_CREATE" ${action == 'USER_CREATE' ? 'selected' : ''}>账号新增</option>
-                        <option value="USER_UPDATE" ${action == 'USER_UPDATE' ? 'selected' : ''}>账号编辑</option>
-                        <option value="USER_DISABLE" ${action == 'USER_DISABLE' ? 'selected' : ''}>账号停用</option>
-                        <option value="USER_ENABLE" ${action == 'USER_ENABLE' ? 'selected' : ''}>账号启用</option>
-                        <option value="USER_PERMISSION_UPDATE" ${action == 'USER_PERMISSION_UPDATE' ? 'selected' : ''}>权限调整</option>
-                        <option value="USER_DELETE" ${action == 'USER_DELETE' ? 'selected' : ''}>账号删除</option>
+                        <option value="LOGIN" data-target="USER" ${action == 'LOGIN' ? 'selected' : ''}>登录</option>
+                        <option value="LOGOUT" data-target="USER" ${action == 'LOGOUT' ? 'selected' : ''}>退出</option>
+                        <option value="ARTICLE_APPROVE" data-target="ARTICLE" ${action == 'ARTICLE_APPROVE' ? 'selected' : ''}>文章通过</option>
+                        <option value="ARTICLE_REJECT" data-target="ARTICLE" ${action == 'ARTICLE_REJECT' ? 'selected' : ''}>文章驳回</option>
+                        <option value="ARTICLE_UNPUBLISH" data-target="ARTICLE" ${action == 'ARTICLE_UNPUBLISH' ? 'selected' : ''}>文章下架</option>
+                        <option value="ARTICLE_REPUBLISH" data-target="ARTICLE" ${action == 'ARTICLE_REPUBLISH' ? 'selected' : ''}>文章重新上架</option>
+                        <option value="ARTICLE_DELETE" data-target="ARTICLE" ${action == 'ARTICLE_DELETE' ? 'selected' : ''}>文章删除</option>
+                        <option value="COMMENT_HIDE" data-target="COMMENT" ${action == 'COMMENT_HIDE' ? 'selected' : ''}>评论隐藏</option>
+                        <option value="COMMENT_RESTORE" data-target="COMMENT" ${action == 'COMMENT_RESTORE' ? 'selected' : ''}>评论恢复</option>
+                        <option value="COMMENT_DELETE" data-target="COMMENT" ${action == 'COMMENT_DELETE' ? 'selected' : ''}>评论删除</option>
+                        <option value="CATEGORY_CREATE" data-target="CATEGORY" ${action == 'CATEGORY_CREATE' ? 'selected' : ''}>分类新增</option>
+                        <option value="CATEGORY_UPDATE" data-target="CATEGORY" ${action == 'CATEGORY_UPDATE' ? 'selected' : ''}>分类编辑</option>
+                        <option value="CATEGORY_SORT" data-target="CATEGORY" ${action == 'CATEGORY_SORT' ? 'selected' : ''}>分类排序</option>
+                        <option value="CATEGORY_STATUS" data-target="CATEGORY" ${action == 'CATEGORY_STATUS' ? 'selected' : ''}>分类启停</option>
+                        <option value="CATEGORY_DELETE" data-target="CATEGORY" ${action == 'CATEGORY_DELETE' ? 'selected' : ''}>分类删除</option>
+                        <option value="USER_CREATE" data-target="USER" ${action == 'USER_CREATE' ? 'selected' : ''}>账号新增</option>
+                        <option value="USER_UPDATE" data-target="USER" ${action == 'USER_UPDATE' ? 'selected' : ''}>账号编辑</option>
+                        <option value="USER_DISABLE" data-target="USER" ${action == 'USER_DISABLE' ? 'selected' : ''}>账号停用</option>
+                        <option value="USER_ENABLE" data-target="USER" ${action == 'USER_ENABLE' ? 'selected' : ''}>账号启用</option>
+                        <option value="USER_PERMISSION_UPDATE" data-target="USER" ${action == 'USER_PERMISSION_UPDATE' ? 'selected' : ''}>权限调整</option>
+                        <option value="USER_DELETE" data-target="USER" ${action == 'USER_DELETE' ? 'selected' : ''}>账号删除</option>
                     </select>
                 </label>
                 <label class="qx-field">
