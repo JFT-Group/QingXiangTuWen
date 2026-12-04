@@ -26,7 +26,7 @@
     <div class="qx-top-actions"></div>
 </header>
 
-<main class="account" style="max-width:560px">
+<main class="account task-page">
     <section class="panel" aria-labelledby="pwd-title">
         <h1 id="pwd-title" style="font-size:18px;font-weight:600;margin:0 0 6px">修改密码</h1>
         <p class="muted" style="margin:0 0 4px">

@@ -2585,6 +2585,12 @@ dialog.qx-dialog::backdrop {
 
 /* ---------------- 账号与权限 / 操作日志 ---------------- */
 
+/* 账号中心的独立子页：顶栏是 fixed，正文要自己让出高度，否则标题被压掉 */
+.account.task-page {
+    max-width: 560px;
+    padding-top: calc(var(--qx-topbar) + 28px);
+}
+
 /* 固定列宽 + 每格可横向滚动：内容再长也不会被裁切或换行 */
 .admin-table {
     table-layout: fixed;
