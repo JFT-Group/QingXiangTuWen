@@ -92,7 +92,7 @@
     function renderRow(row) {
         const tr = document.createElement("tr");
 
-        tr.appendChild(cell(row.createTimeText || "", "cat-count cell-time"));
+        tr.appendChild(cell(row.createTimeText || "", "cat-count cell-time cell-nowrap"));
         tr.appendChild(cell(row.operatorName || row.operatorId || "", "col-operator"));
 
         const actionTd = document.createElement("td");

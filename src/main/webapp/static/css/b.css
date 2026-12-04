@@ -2597,16 +2597,21 @@ dialog.qx-dialog::backdrop {
     width: 100%;
 }
 
-/* 定长列（时间）用 ch 定宽，跟着字号走，任何字体都不会被切 */
+/* 定长列（时间）跟着内容走：19 位 yyyy-MM-dd HH:mm:ss 在 200px 里留足余量，
+   不再用 em 算（th 12px / td 14px 字号不同，em 会算出刚好卡边的宽度） */
 .admin-table .cell-time {
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-/* 窄屏：表格保持 760px，外层横向滚动（手机上不硬挤列） */
+/* 窄屏：表格保持最小宽度，外层横向滚动（手机上不硬挤列） */
 @media (max-width: 900px) {
-    .admin-table.users-table,
-    .admin-table.log-table {
+    .admin-table.users-table {
         min-width: 760px;
+    }
+
+    .admin-table.log-table {
+        min-width: 860px;
     }
 }
 
