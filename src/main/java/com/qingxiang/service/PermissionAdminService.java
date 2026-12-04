@@ -8,6 +8,7 @@ import com.qingxiang.exception.BusinessException;
 import com.qingxiang.mapper.SysUserMapper;
 import com.qingxiang.mapper.UserPermissionMapper;
 import com.qingxiang.util.PermissionCatalog;
+import com.qingxiang.util.SessionUtil;
 import com.qingxiang.vo.PermissionVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -104,6 +105,12 @@ public class PermissionAdminService {
         bumpSessionVersion(target.getId());
         operationLogService.record(operator, "USER_PERMISSION_UPDATE", "USER", target.getId(),
                 "SUCCESS", null, describeChange(added, removed));
+        // 改的是自己：会话里的旧票跟着换新，否则下一次请求就被判「未登录」
+        if (target.getId().equals(operator.getId())) {
+            SessionUtil.refreshLoginUser(new LoginUser(operator.getId(), operator.getUsername(),
+                    operator.getNickname(), operator.getRoleId(), operator.getRoleCode(),
+                    operator.getSessionVersion() + 1, Set.copyOf(codesOf(userId))));
+        }
         return codesOf(userId);
     }
 
