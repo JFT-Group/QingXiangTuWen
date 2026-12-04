@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingxiang.mapper.UserPermissionMapper">
+
+    <select id="selectCodes" resultType="string">
+        SELECT code FROM user_permission WHERE user_id = #{userId} ORDER BY code
+    </select>
+
+    <!-- 只统计未删除的账号：逻辑删除后不再占用「最后一名管理者」名额 -->
+    <select id="countHolders" resultType="int">
+        SELECT COUNT(*)
+        FROM user_permission up
+                 JOIN sys_user u ON u.id = up.user_id AND u.deleted = 0
+        WHERE up.code = #{code}
+    </select>
+
+    <!-- 后台列表批量取权限，避免 N+1 -->
+    <select id="selectByUserIds" resultType="com.qingxiang.entity.UserPermission">
+        SELECT id, user_id, code, granted_by, create_time
+        FROM user_permission
+        WHERE user_id IN
+        <foreach collection="userIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY user_id, code
+    </select>
+
+</mapper>

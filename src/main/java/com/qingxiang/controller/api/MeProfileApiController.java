@@ -1,6 +1,7 @@
 package com.qingxiang.controller.api;
 
 import com.qingxiang.dto.LoginUser;
+import com.qingxiang.dto.PasswordChangeRequest;
 import com.qingxiang.dto.ProfileUpdateRequest;
 import com.qingxiang.dto.Result;
 import com.qingxiang.exception.BusinessException;
@@ -39,5 +40,18 @@ public class MeProfileApiController {
         UserVO user = authService.updateProfile(loginUser, request);
         SessionUtil.updateNickname(httpRequest, user.getNickname());
         return Result.ok(user);
+    }
+
+    /** 改密：成功后 session_version + 1，当前会话同样失效，需重新登录。 */
+    @PutMapping("/password")
+    public Result<Void> changePassword(@Valid @RequestBody PasswordChangeRequest request,
+                                       HttpServletRequest httpRequest) {
+        LoginUser loginUser = CurrentUser.get();
+        if (loginUser == null) {
+            throw new BusinessException(401, "未登录");
+        }
+        authService.changePassword(loginUser, request);
+        SessionUtil.invalidate(httpRequest);
+        return Result.ok();
     }
 }

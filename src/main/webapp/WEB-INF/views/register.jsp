@@ -34,7 +34,8 @@
         <label class="field">
             <span>密码</span>
             <input type="password" name="password" autocomplete="new-password"
-                   placeholder="6–72 位" required>
+                   placeholder="6–72 位" required minlength="6" maxlength="72">
+            <span class="hint">至少 6 位，建议混合字母与数字；密码只以 BCrypt 哈希保存。</span>
         </label>
         <button class="btn btn-primary btn-block" type="submit">创建账号</button>
     </form>

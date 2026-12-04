@@ -41,6 +41,9 @@ public class SysUser {
     /** 1 正常 / 0 停用。 */
     private Integer status;
 
+    /** 停用理由：登录被拒时原样提示，由审核者停用时必填。 */
+    private String statusReason;
+
     /** 封禁、改密、改角色时 +1；旧会话立即失效。 */
     private Integer sessionVersion;
 

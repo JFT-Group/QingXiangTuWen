@@ -19,7 +19,7 @@
 
 | 成员 | 模块 | 核心表 |
 |---|---|---|
-| A | 账号、权限与治理 | `sys_user` / `sys_role` / `sys_permission` / `operation_log` / `notification` |
+| A | 账号、权限与治理 | `sys_user` / `sys_role` / `sys_permission` / `user_permission` / `operation_log` / `notification` |
 | B | 内容、分类与审核 | `article` / `category` |
 | C | 互动、关注与分发 | `article_like` / `article_favorite` / `comment` / `user_follow` / `reader_feedback` |
 
@@ -57,11 +57,12 @@ mvn -B -Prun package cargo:run
 ```
 
 首次运行前：依次执行 `sql/01_core.sql`、`sql/02_content.sql`、`sql/03_social.sql`、
-`sql/04_seed.sql`、`sql/04_seed_b.sql`、`sql/05_creator_permissions.sql`；复制
+`sql/04_seed.sql`、`sql/04_seed_b.sql`、`sql/05_creator_permissions.sql`、`sql/06_user_permission.sql`；复制
 `src/main/resources/common/db.properties.example` 为 `db.properties` 并填本机 MySQL 密码。
 
 > 已有库升级：先执行 `sql/02b_media.sql`（幂等补 `media_type/media_urls/cover_url`），再执行
-> `sql/02c_category_reuse.sql`（补分类生成列与唯一键）。两个脚本均可重复执行。
+> `sql/02c_category_reuse.sql`（补分类生成列与唯一键），最后执行 `sql/06_user_permission.sql`
+> （建 `user_permission`、补 `sys_user.status_reason`、按角色模板回填权限）。脚本均可重复执行。
 
 > 说明：`sql/03_social.sql` 由成员 C 新增，合并前请 A review。
 

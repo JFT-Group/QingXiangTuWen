@@ -638,3 +638,12 @@ input {
         margin-left: 0;
     }
 }
+
+/* 表单字段下的说明文字（注册页密码强度提示等） */
+.field .hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgba(0, 0, 0, 0.4);
+}

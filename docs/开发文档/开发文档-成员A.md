@@ -284,9 +284,10 @@ erDiagram
 
 ### 11.2 不足与后续
 
-- 无用户管理、操作日志写入、通知写入（切片 2）。
-- AOP 尚未绑定到真实管理接口，等 B/C 接口落地后一起验。
+- ~~无用户管理、操作日志写入、通知写入（切片 2）~~ 已在后续切片补齐：通知与个人资料、账号与权限管理、操作日志查询、改密（见第 13 节）。
+- AOP 已绑定真实管理接口：`/admin/users/**`（`user:manage`）、`/admin/logs`（`log:view`）、分类与审核接口。
 - 会话版本每次请求查库，M1 可接受；数据量上来再加缓存。
+- 未做：登录失败次数限制/验证码、操作日志导出、权限变更审批流（M3 再说）。
 
 ### 11.3 5 分钟演示步骤
 
@@ -302,3 +303,67 @@ erDiagram
 - curl：见 7.2；演示账号 `reviewer / creator / reader`，密码 `123456`。
 - 截图：`docs/screenshots/auth/`。
 - 相关文档：`docs/分工/接口文档.md` 第 2 章、`docs/设计/开发规范.md` 第 5 章。
+
+## 13. 增量：动态权限与账号治理（M2，2026-12-04）
+
+> 老师追加「动态权限管理」要求后，本模块把「角色决定权限」改成「账号逐条持有权限码」，并在新模型上补齐账号管理、操作日志查询与改密。以下为最终状态，覆盖第 1 节 v0.1 的描述。
+
+### 13.1 需求变化
+
+- 审核者可以给**非审核用户**（默认阅读者、零权限码）逐条授予治理能力，粒度到权限码。
+- 新账号初始权限最小；授予 / 撤销立即生效（旧会话被踢）。
+- 保护规则从「最后一名审核者」推广为「最后一名 `user:manage` 持有者」；仍不能停用 / 删除自己。
+
+### 13.2 表
+
+| 表 | 变更 | 脚本 |
+|---|---|---|
+| `user_permission` | 新增：`user_id`、`code`、`granted_by`、`create_time`，`uk(user_id, code)` | `sql/06_user_permission.sql` |
+| `sys_user` | 新增 `status_reason`（停用理由，登录被拒时提示） | 同上（幂等 ALTER） |
+| `sys_role` / `sys_permission` | 语义降级为「初始模板 + 展示标签」 | 不改结构 |
+
+存量数据：脚本按角色模板 `INSERT IGNORE` 回填，升级后 reviewer 11 码、creator 4 码、reader 0 码。
+
+### 13.3 接口
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/api/v1/admin/users` | `user:manage` | 列表（keyword / roleCode / status / 分页） |
+| POST | `/api/v1/admin/users` | `user:manage` | 新增，默认 `READER` 模板 = 零权限 |
+| GET | `/api/v1/admin/users/{id}` | `user:manage` | 详情（含 permissions） |
+| PUT | `/api/v1/admin/users/{id}` | `user:manage` | 编辑昵称 / 简介 |
+| PUT | `/api/v1/admin/users/{id}/status` | `user:manage` | 停用 / 启用，停用必填理由 |
+| DELETE | `/api/v1/admin/users/{id}?reason=` | `user:manage` | 逻辑删除，需理由 |
+| GET | `/api/v1/admin/users/{id}/permissions` | `user:manage` | 权限矩阵（11 码 + granted） |
+| PUT | `/api/v1/admin/users/{id}/permissions` | `user:manage` | 整表覆盖，只写差量 |
+| GET | `/api/v1/admin/logs` | `log:view` | 日志查询（operatorId / action / targetType / from / to / 分页） |
+| PUT | `/api/v1/me/password` | 登录 | 改密，成功后 `session_version + 1` |
+
+### 13.4 实现要点
+
+- `LoginUser` 结构不变：登录时用 `UserService.permissionCodesOfUser(userId)` 从 `user_permission` 装载权限集合，`PermissionAspect` 照旧查集合，所以 B/C 的 `@RequirePermission` 一行没改。
+- `PermissionAdminService`：`catalog` / `replace` / `seedFromRole` / `bumpSessionVersion`；整表覆盖先算 added / removed，无差量则直接返回（不踢会话、不写日志）。
+- 自锁保护：`replace` 移除自己的 `user:manage` → 403；移除目标后 `countHolders("user:manage") <= 1` → 400。`UserAdminService` 停用 / 删除复用同一判据。
+- 登录被拒带原因：`AuthService.login` 读 `status_reason`，「账号已停用：多次发布违规内容」。
+- 日志补全：`LOGIN` / `LOGOUT`（AuthController）、`CATEGORY_CREATE|UPDATE|SORT|STATUS|DELETE`（CategoryApiController）、`USER_*`、`USER_PERMISSION_UPDATE`；日志表只追加，接口只读。
+- 页面：`/admin/users`（筛选 + 列表 + 新增/编辑/停用/删除 + 权限勾选弹层，动作后走 API 局部刷新，不整页 reload）、`/admin/logs`（时间/动作/对象/操作人筛选）；侧栏按 `user:manage`、`log:view` 显隐；`/me` 增加改密面板。
+- 列表权限一次性 `selectByUserIds` 批量取，避免 N+1。
+- 注意点：`AdminUserVO.status` 是字符串（ACTIVE/DISABLED），`SysUserMapper.xml` 用 `CASE WHEN u.status = 1` 输出，直接选 `u.status` 会渲染成「已停用」。
+
+### 13.5 测试与实测
+
+- `mvn -o test`：**170 用例全绿**（原 152 + 新增 `PermissionAdminServiceTest` 9、`UserAdminServiceTest` 9）。
+- 本机 18081 隔离实例实测（curl + 浏览器）：
+  - reviewer 登录 → 11 码；`GET /admin/users` 4 账号、权限数与库一致；
+  - 给 reader 授 `article:review` → 200；reader 旧会话下一次请求 **401**；重登后权限出现且 `/api/v1/reviews` 200；
+  - 收回自己的 `user:manage` → 403「不能收回自己的用户管理权限」；收回最后一名持有者 → 400；
+  - reader 访问 `/api/v1/admin/users` → 403，访问 `/admin/users` 页面 → 403；
+  - 新增账号默认 `READER` / 0 码；停用带理由 → 登录 403「账号已停用：多次发布违规内容」；删除自己 403；
+  - 改密：旧密码错 400；正确 → 200 → 当前会话 401 → 新密码可登录、旧密码 401；
+  - 新建分类 → 日志出现 `CATEGORY_CREATE`，按 action 过滤命中 1 条。
+
+### 13.6 遗留
+
+- 报告 docx 里的事实基线（3 角色 / 15 条角色权限 / 「A 无用户管理页」）需要按本节改写。
+- 注册仍按产品文档默认给创作者模板（保 AC-01）；若老师要求「注册也必须是零权限」，改 `AuthService.register` 一行即可。
+

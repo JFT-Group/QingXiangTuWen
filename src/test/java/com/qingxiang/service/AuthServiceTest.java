@@ -37,6 +37,7 @@ class AuthServiceTest {
     private SysUserMapper userMapper;
     private NotificationMapper notificationMapper;
     private UserService userService;
+    private PermissionAdminService permissionAdminService;
     private AuthService authService;
 
     @BeforeEach
@@ -44,7 +45,8 @@ class AuthServiceTest {
         userMapper = mock(SysUserMapper.class);
         notificationMapper = mock(NotificationMapper.class);
         userService = mock(UserService.class);
-        authService = new AuthService(userMapper, notificationMapper, userService);
+        permissionAdminService = mock(PermissionAdminService.class);
+        authService = new AuthService(userMapper, notificationMapper, userService, permissionAdminService);
     }
 
     @Test
@@ -52,7 +54,7 @@ class AuthServiceTest {
         SysUser user = user(2L, "creator", 1, 0);
         when(userService.findByUsername("creator")).thenReturn(user);
         when(userService.findRole(2L)).thenReturn(role(2L, "CREATOR", "创作者"));
-        when(userService.permissionCodes(2L)).thenReturn(List.of("article:create", "article:submit"));
+        when(userService.permissionCodesOfUser(2L)).thenReturn(List.of("article:create", "article:submit"));
 
         LoginResult result = authService.login(login("creator", "123456"));
 

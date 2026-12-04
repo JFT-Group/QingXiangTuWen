@@ -7,6 +7,7 @@ import com.qingxiang.dto.LoginUser;
 import com.qingxiang.dto.Result;
 import com.qingxiang.exception.BusinessException;
 import com.qingxiang.service.CategoryService;
+import com.qingxiang.service.OperationLogService;
 import com.qingxiang.util.CurrentUser;
 import com.qingxiang.vo.CategoryTreeVO;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,9 +29,12 @@ import java.util.Map;
 public class CategoryApiController {
 
     private final CategoryService categoryService;
+    private final OperationLogService operationLogService;
 
-    public CategoryApiController(CategoryService categoryService) {
+    public CategoryApiController(CategoryService categoryService,
+                                 OperationLogService operationLogService) {
         this.categoryService = categoryService;
+        this.operationLogService = operationLogService;
     }
 
     @GetMapping("/categories/tree")
@@ -48,14 +52,20 @@ public class CategoryApiController {
     @PostMapping("/admin/categories")
     @RequirePermission("category:manage")
     public Result<CategoryTreeVO> create(@Valid @RequestBody CategorySaveRequest request) {
-        return Result.ok(categoryService.create(request));
+        CategoryTreeVO created = categoryService.create(request);
+        operationLogService.record(CurrentUser.get(), "CATEGORY_CREATE", "CATEGORY",
+                created.getId(), "SUCCESS", null, created.getName());
+        return Result.ok(created);
     }
 
     @PutMapping("/admin/categories/{id}")
     @RequirePermission("category:manage")
     public Result<CategoryTreeVO> update(@PathVariable Long id,
                                          @Valid @RequestBody CategorySaveRequest request) {
-        return Result.ok(categoryService.update(id, request));
+        CategoryTreeVO updated = categoryService.update(id, request);
+        operationLogService.record(CurrentUser.get(), "CATEGORY_UPDATE", "CATEGORY",
+                id, "SUCCESS", null, updated.getName());
+        return Result.ok(updated);
     }
 
     @PutMapping("/admin/categories/{id}/status")
@@ -63,6 +73,8 @@ public class CategoryApiController {
     public Result<Map<String, Object>> status(@PathVariable Long id,
                                               @Valid @RequestBody CategoryStatusRequest request) {
         categoryService.updateStatus(id, request.getStatus());
+        operationLogService.record(CurrentUser.get(), "CATEGORY_STATUS", "CATEGORY",
+                id, "SUCCESS", null, "status=" + request.getStatus());
         return Result.ok(Map.of("id", id, "status", request.getStatus()));
     }
 
@@ -70,6 +82,8 @@ public class CategoryApiController {
     @RequirePermission("category:manage")
     public Result<Void> delete(@PathVariable Long id) {
         categoryService.delete(id);
+        operationLogService.record(CurrentUser.get(), "CATEGORY_DELETE", "CATEGORY",
+                id, "SUCCESS", null, null);
         return Result.ok();
     }
 
@@ -79,6 +93,8 @@ public class CategoryApiController {
     public Result<Map<String, Object>> move(@PathVariable Long id,
                                             @RequestParam(defaultValue = "up") String direction) {
         boolean moved = categoryService.move(id, direction);
+        operationLogService.record(CurrentUser.get(), "CATEGORY_SORT", "CATEGORY",
+                id, "SUCCESS", null, "direction=" + direction + " moved=" + moved);
         return Result.ok(Map.of("id", id, "moved", moved));
     }
 }

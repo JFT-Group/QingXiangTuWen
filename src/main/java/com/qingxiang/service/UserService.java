@@ -7,6 +7,7 @@ import com.qingxiang.entity.SysUser;
 import com.qingxiang.mapper.SysPermissionMapper;
 import com.qingxiang.mapper.SysRoleMapper;
 import com.qingxiang.mapper.SysUserMapper;
+import com.qingxiang.mapper.UserPermissionMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,13 +22,16 @@ public class UserService {
     private final SysUserMapper userMapper;
     private final SysRoleMapper roleMapper;
     private final SysPermissionMapper permissionMapper;
+    private final UserPermissionMapper userPermissionMapper;
 
     public UserService(SysUserMapper userMapper,
                        SysRoleMapper roleMapper,
-                       SysPermissionMapper permissionMapper) {
+                       SysPermissionMapper permissionMapper,
+                       UserPermissionMapper userPermissionMapper) {
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
         this.permissionMapper = permissionMapper;
+        this.userPermissionMapper = userPermissionMapper;
     }
 
     public SysUser findByUsername(String username) {
@@ -57,7 +61,10 @@ public class UserService {
                 .eq(SysRole::getCode, code));
     }
 
-    public List<String> permissionCodes(Long roleId) {
+    /**
+     * 角色模板：只用于新建账号时的初始授予与展示，不再参与鉴权。
+     */
+    public List<String> roleTemplateCodes(Long roleId) {
         if (roleId == null) {
             return List.of();
         }
@@ -67,6 +74,16 @@ public class UserService {
                 .stream()
                 .map(SysPermission::getCode)
                 .toList();
+    }
+
+    /**
+     * 鉴权用的权限集合：来自 user_permission（账号逐条持有），与角色无关。
+     */
+    public List<String> permissionCodesOfUser(Long userId) {
+        if (userId == null) {
+            return List.of();
+        }
+        return userPermissionMapper.selectCodes(userId);
     }
 
     /**

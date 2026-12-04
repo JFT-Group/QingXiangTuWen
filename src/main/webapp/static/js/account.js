@@ -133,4 +133,47 @@
             }
         });
     }
+
+    /* ---------------- 修改密码 ---------------- */
+
+    const pwdForm = document.getElementById("password-form");
+    const pwdOld = document.getElementById("pwd-old");
+    const pwdNew = document.getElementById("pwd-new");
+    const pwdConfirm = document.getElementById("pwd-confirm");
+    const pwdSave = document.getElementById("pwd-save");
+
+    if (pwdForm) {
+        pwdForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (!pwdOld.value) {
+                QX.toast("请填写原密码", "error");
+                return;
+            }
+            if (!pwdNew.value || pwdNew.value.length < 6) {
+                QX.toast("新密码至少 6 位", "error");
+                return;
+            }
+            if (pwdNew.value !== pwdConfirm.value) {
+                QX.toast("两次输入的新密码不一致", "error");
+                return;
+            }
+            const busy = QX.busy("修改中…");
+            pwdSave.disabled = true;
+            try {
+                await QX.api(QX.ctx + "/api/v1/me/password", {
+                    method: "PUT",
+                    body: {oldPassword: pwdOld.value, newPassword: pwdNew.value}
+                });
+                QX.toast("密码已修改，请用新密码重新登录");
+                setTimeout(function () {
+                    QX.go("/login");
+                }, 900);
+            } catch (e) {
+                QX.toast(e.message || "修改失败", "error");
+            } finally {
+                busy.done();
+                pwdSave.disabled = false;
+            }
+        });
+    }
 })();

@@ -6,6 +6,7 @@ import com.qingxiang.dto.LoginUser;
 import com.qingxiang.dto.RegisterRequest;
 import com.qingxiang.dto.Result;
 import com.qingxiang.service.AuthService;
+import com.qingxiang.service.OperationLogService;
 import com.qingxiang.util.CsrfUtil;
 import com.qingxiang.util.CurrentUser;
 import com.qingxiang.util.SessionUtil;
@@ -30,9 +31,11 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final OperationLogService operationLogService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, OperationLogService operationLogService) {
         this.authService = authService;
+        this.operationLogService = operationLogService;
     }
 
     @PostMapping("/register")
@@ -45,11 +48,16 @@ public class AuthController {
         LoginResult result = authService.login(request);
         SessionUtil.start(httpRequest, result.loginUser());
         String csrfToken = (String) httpRequest.getSession().getAttribute(CsrfUtil.SESSION_TOKEN);
+        operationLogService.record(result.loginUser(), "LOGIN", "USER",
+                result.loginUser().getId(), "SUCCESS", null, null);
         return Result.ok(authService.toLoginVO(result, csrfToken));
     }
 
     @PostMapping("/logout")
     public Result<Void> logout(HttpServletRequest httpRequest) {
+        LoginUser loginUser = CurrentUser.get();
+        operationLogService.record(loginUser, "LOGOUT", "USER",
+                loginUser == null ? null : loginUser.getId(), "SUCCESS", null, null);
         SessionUtil.invalidate(httpRequest);
         return Result.ok();
     }

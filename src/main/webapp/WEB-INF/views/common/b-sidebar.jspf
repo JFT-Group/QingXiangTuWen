@@ -41,6 +41,18 @@
                 分类管理
             </a>
         </c:if>
+        <c:if test="${loginUser.hasPermission('user:manage')}">
+            <a class="side-item ${active == 'users' ? 'is-active' : ''}" href="${ctx}/admin/users">
+                <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+                账号与权限
+            </a>
+        </c:if>
+        <c:if test="${loginUser.hasPermission('log:view')}">
+            <a class="side-item ${active == 'logs' ? 'is-active' : ''}" href="${ctx}/admin/logs">
+                <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                操作日志
+            </a>
+        </c:if>
         <a class="side-item ${active == 'account' ? 'is-active' : ''}" href="${ctx}/me">
             <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
             账号中心

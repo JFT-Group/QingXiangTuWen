@@ -1,6 +1,7 @@
 package com.qingxiang.util;
 
 import com.qingxiang.vo.CapabilityVO;
+import com.qingxiang.vo.PermissionVO;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -8,11 +9,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 把权限码翻译成账号页的能力卡片；API 仍返回原始 code，只有页面用它做友好展示。
+ * 权限码目录：账号页的能力卡片、授予页的勾选矩阵都从这里取文案，避免前后端各写一套中文字。
  */
 public final class PermissionCatalog {
 
     private static final Map<String, CapabilityVO> BY_CODE = new LinkedHashMap<>();
+    private static final Map<String, String> GROUP_BY_CODE = new LinkedHashMap<>();
     private static final List<CapabilityVO> READER = List.of(
             new CapabilityVO("浏览发现", "看已发布的图文，按分类和关键词找内容"),
             new CapabilityVO("点赞收藏", "喜欢就点亮，收藏随时回看"),
@@ -32,6 +34,39 @@ public final class PermissionCatalog {
         BY_CODE.put("category:manage", new CapabilityVO("分类管理", "维护多级分类、排序与启停"));
         BY_CODE.put("user:manage", new CapabilityVO("用户管理", "查询账号、调整角色、停用或删除"));
         BY_CODE.put("log:view", new CapabilityVO("查看日志", "按时间、操作人、动作查治理记录"));
+        GROUP_BY_CODE.put("article:create", "内容");
+        GROUP_BY_CODE.put("article:update", "内容");
+        GROUP_BY_CODE.put("article:delete", "内容");
+        GROUP_BY_CODE.put("article:submit", "内容");
+        GROUP_BY_CODE.put("article:review", "审核");
+        GROUP_BY_CODE.put("article:batch", "审核");
+        GROUP_BY_CODE.put("article:unpublish", "审核");
+        GROUP_BY_CODE.put("comment:manage", "评论");
+        GROUP_BY_CODE.put("category:manage", "分类");
+        GROUP_BY_CODE.put("user:manage", "账号");
+        GROUP_BY_CODE.put("log:view", "日志");
+    }
+
+    /** 全部可授予的权限码，顺序固定，供授予页按分组渲染。 */
+    public static List<String> allCodes() {
+        return List.copyOf(BY_CODE.keySet());
+    }
+
+    public static boolean isKnown(String code) {
+        return code != null && BY_CODE.containsKey(code);
+    }
+
+    public static String groupOf(String code) {
+        return GROUP_BY_CODE.getOrDefault(code, "其他");
+    }
+
+    /** 授予页用的目录项：granted 表示目标账号当前是否持有。 */
+    public static List<PermissionVO> describeAll(java.util.Collection<String> granted) {
+        List<PermissionVO> list = new ArrayList<>();
+        BY_CODE.forEach((code, capability) -> list.add(new PermissionVO(code,
+                capability.getTitle(), capability.getDescription(), groupOf(code),
+                granted != null && granted.contains(code))));
+        return list;
     }
 
     private PermissionCatalog() {

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.qingxiang.dto.LoginRequest;
 import com.qingxiang.dto.LoginResult;
 import com.qingxiang.dto.LoginUser;
+import com.qingxiang.dto.PasswordChangeRequest;
 import com.qingxiang.dto.ProfileUpdateRequest;
 import com.qingxiang.dto.RegisterRequest;
 import com.qingxiang.entity.Notification;
@@ -41,13 +42,16 @@ public class AuthService {
     private final SysUserMapper userMapper;
     private final NotificationMapper notificationMapper;
     private final UserService userService;
+    private final PermissionAdminService permissionAdminService;
 
     public AuthService(SysUserMapper userMapper,
                        NotificationMapper notificationMapper,
-                       UserService userService) {
+                       UserService userService,
+                       PermissionAdminService permissionAdminService) {
         this.userMapper = userMapper;
         this.notificationMapper = notificationMapper;
         this.userService = userService;
+        this.permissionAdminService = permissionAdminService;
     }
 
     /** 注册默认创作者（含阅读能力）。 */
@@ -79,6 +83,9 @@ public class AuthService {
             // 并发注册同名账号：唯一键兜底，与预检同一文案
             throw new BusinessException(400, "用户名已被占用");
         }
+        // 动态权限：注册时把角色模板复制成账号自己的权限，之后由审核者逐条调整
+        permissionAdminService.seedFromRole(user.getId(),
+                userService.roleTemplateCodes(creator.getId()));
 
         RegisterVO vo = new RegisterVO();
         vo.setId(user.getId());
@@ -96,14 +103,17 @@ public class AuthService {
             throw new BusinessException(401, "用户名或密码不正确");
         }
         if (!Objects.equals(user.getStatus(), 1)) {
-            throw new BusinessException(403, "账号已停用，请联系审核者");
+            String reason = user.getStatusReason() == null ? "" : user.getStatusReason().trim();
+            throw new BusinessException(403, reason.isEmpty()
+                    ? "账号已停用，请联系审核者"
+                    : "账号已停用：" + reason);
         }
 
         SysRole role = userService.findRole(user.getRoleId());
         if (role == null) {
             throw new BusinessException(500, "角色配置缺失，请联系管理员");
         }
-        List<String> permissions = userService.permissionCodes(role.getId());
+        List<String> permissions = userService.permissionCodesOfUser(user.getId());
         LoginUser loginUser = new LoginUser(user.getId(), user.getUsername(), user.getNickname(),
                 role.getId(), role.getCode(), user.getSessionVersion(), Set.copyOf(permissions));
         return new LoginResult(loginUser, toVO(user, role), permissions);
@@ -131,7 +141,7 @@ public class AuthService {
 
         LoginVO vo = new LoginVO();
         vo.setUser(toVO(user, role));
-        vo.setPermissions(userService.permissionCodes(role.getId()));
+        vo.setPermissions(userService.permissionCodesOfUser(user.getId()));
         vo.setCsrfToken(csrfToken);
         vo.setUnreadCount(unreadCount(user.getId()));
         return vo;
@@ -195,6 +205,29 @@ public class AuthService {
             throw new BusinessException(500, "角色配置缺失，请联系管理员");
         }
         return toVO(user, role);
+    }
+
+    /**
+     * 修改密码：校验原密码 → BCrypt 重写 → session_version + 1。
+     * 版本变化后包括当前会话在内的旧会话全部失效，前端需跳回登录页。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void changePassword(LoginUser loginUser, PasswordChangeRequest request) {
+        SysUser user = userService.findById(loginUser.getId());
+        if (user == null) {
+            throw new BusinessException(401, "会话已失效，请重新登录");
+        }
+        if (!PasswordUtil.matches(request.getOldPassword(), user.getPassword())) {
+            throw new BusinessException(400, "原密码不正确");
+        }
+        if (request.getOldPassword().equals(request.getNewPassword())) {
+            throw new BusinessException(400, "新密码不能与原密码相同");
+        }
+        userMapper.update(null, Wrappers.<SysUser>lambdaUpdate()
+                .eq(SysUser::getId, user.getId())
+                .set(SysUser::getPassword, PasswordUtil.encode(request.getNewPassword()))
+                .set(SysUser::getUpdateTime, LocalDateTime.now())
+                .setSql("session_version = session_version + 1"));
     }
 
     public long unreadCount(Long userId) {

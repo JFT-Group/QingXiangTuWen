@@ -35,7 +35,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq mysql-client
-          for script in 01_core 02_content 03_social 04_seed 04_seed_b 05_creator_permissions; do
+          for script in 01_core 02_content 03_social 04_seed 04_seed_b 05_creator_permissions 06_user_permission; do
             echo "== sql/${script}.sql =="
             mysql -h 127.0.0.1 -uroot -proot --default-character-set=utf8mb4 < "sql/${script}.sql"
           done
