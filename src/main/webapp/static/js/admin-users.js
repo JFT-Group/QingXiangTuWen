@@ -60,16 +60,64 @@
         }
     });
 
-    /* ---------------- 列表局部刷新 ---------------- */
+    /* ---------------- 列表局部刷新（输入即筛，无查询按钮） ---------------- */
 
-    function currentQuery() {
-        const params = new URLSearchParams(window.location.search);
-        params.delete("page");
-        params.set("size", "20");
-        if (!params.get("page")) {
-            params.set("page", "1");
+    const filterForm = document.getElementById("user-filter");
+    const keywordInput = document.getElementById("user-keyword");
+    const roleFilter = document.getElementById("user-role-filter");
+    const statusFilter = document.getElementById("user-status-filter");
+    const totalLabel = document.getElementById("user-total");
+    const prevLink = document.getElementById("user-prev");
+    const nextLink = document.getElementById("user-next");
+    const emptyBox = document.getElementById("user-empty");
+    const PAGE_SIZE = 20;
+
+    let page = 1;
+    let seq = 0;
+
+    function currentFilters() {
+        return {
+            keyword: keywordInput ? keywordInput.value.trim() : "",
+            roleCode: roleFilter ? roleFilter.value : "",
+            status: statusFilter ? statusFilter.value : ""
+        };
+    }
+
+    function queryParams(targetPage) {
+        const filters = currentFilters();
+        const params = new URLSearchParams();
+        params.set("page", String(Math.max(1, targetPage)));
+        params.set("size", String(PAGE_SIZE));
+        if (filters.keyword) {
+            params.set("keyword", filters.keyword);
+        }
+        if (filters.roleCode) {
+            params.set("roleCode", filters.roleCode);
+        }
+        if (filters.status) {
+            params.set("status", filters.status);
         }
         return params;
+    }
+
+    function syncUrl() {
+        const url = QX.ctx + "/admin/users?" + queryParams(page).toString();
+        window.history.replaceState(null, "", url);
+    }
+
+    function renderPager(total) {
+        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (totalLabel) {
+            totalLabel.textContent = String(total);
+        }
+        if (prevLink) {
+            prevLink.hidden = page <= 1;
+            prevLink.href = QX.ctx + "/admin/users?" + queryParams(page - 1).toString();
+        }
+        if (nextLink) {
+            nextLink.hidden = page >= pages;
+            nextLink.href = QX.ctx + "/admin/users?" + queryParams(page + 1).toString();
+        }
     }
 
     function tag(chip) {
@@ -101,18 +149,15 @@
         tr.dataset.status = row.status || "ACTIVE";
 
         const username = document.createElement("td");
-        username.className = "cell-nowrap";
         const strong = document.createElement("strong");
         strong.textContent = row.username || "";
         username.appendChild(strong);
 
         const nickname = document.createElement("td");
-        nickname.className = "cell-nick";
         nickname.title = row.nickname || "";
         nickname.textContent = row.nickname || "";
 
         const role = document.createElement("td");
-        role.className = "cell-nowrap";
         role.textContent = row.roleName || row.roleCode || "";
 
         const perms = document.createElement("td");
@@ -130,7 +175,6 @@
         }
 
         const status = document.createElement("td");
-        status.className = "cell-nowrap";
         const chip = document.createElement("span");
         chip.className = "cat-status" + (row.status === "DISABLED" ? " is-off" : "");
         const dot = document.createElement("span");
@@ -146,7 +190,7 @@
         }
 
         const created = document.createElement("td");
-        created.className = "cat-count cell-nowrap";
+        created.className = "cat-count";
         created.textContent = row.createTimeText || "";
 
         const actions = document.createElement("td");
@@ -170,14 +214,54 @@
         return tr;
     }
 
-    async function refresh() {
-        const params = currentQuery();
-        const data = await QX.api(base + "?" + params.toString());
-        body.textContent = "";
-        (data.list || []).forEach(function (row) {
-            body.appendChild(renderRow(row));
+    async function refresh(targetPage) {
+        page = Math.max(1, targetPage || page);
+        const mine = ++seq;
+        try {
+            const data = await QX.api(base + "?" + queryParams(page).toString());
+            if (mine !== seq) {
+                return;
+            }
+            const list = data.list || [];
+            body.textContent = "";
+            list.forEach(function (row) {
+                body.appendChild(renderRow(row));
+            });
+            if (emptyBox) {
+                emptyBox.hidden = list.length > 0;
+            }
+            renderPager(data.total || 0);
+            syncUrl();
+            if (list.length === 0 && page > 1) {
+                page -= 1;
+                await refresh(page);
+            }
+        } catch (error) {
+            QX.toast(error.message || "加载失败", "error");
+        }
+    }
+
+    const filterNow = function () {
+        refresh(1);
+    };
+    const filterSoon = typeof QX.debounce === "function" ? QX.debounce(filterNow, 280) : filterNow;
+
+    if (keywordInput) {
+        keywordInput.addEventListener("input", filterSoon);
+    }
+    if (roleFilter) {
+        roleFilter.addEventListener("change", filterNow);
+    }
+    if (statusFilter) {
+        statusFilter.addEventListener("change", filterNow);
+    }
+    if (filterForm) {
+        filterForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            filterNow();
         });
     }
+    renderPager(Number(totalLabel ? totalLabel.textContent : 0) || 0);
 
     /* ---------------- 新增 / 编辑 ---------------- */
 

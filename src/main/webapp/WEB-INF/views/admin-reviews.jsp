@@ -34,10 +34,10 @@
                                 <form class="review-toolbar" method="get" action="${ctx}/admin/reviews" id="review-form">
                     <div class="qx-search">
                         <input type="search" name="keyword" id="review-keyword" value="${fn:escapeXml(keyword)}"
-                               placeholder="标题或作者" aria-label="搜索待审内容" autocomplete="off">
-                        <button type="submit" aria-label="搜索">
-                            <svg class="icon icon-xs" aria-hidden="true"><use href="#i-search"/></svg>
-                        </button>
+                               placeholder="标题或作者，边打边筛" aria-label="搜索待审内容" autocomplete="off">
+                        <span class="search-mark" aria-hidden="true">
+                            <svg class="icon icon-xs"><use href="#i-search"/></svg>
+                        </span>
                     </div>
                     <div class="review-toolbar-row">
     <select class="review-filter" name="categoryId" id="review-category" aria-label="按分类筛选">

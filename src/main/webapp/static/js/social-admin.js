@@ -54,6 +54,21 @@
         load();
     });
 
+    // 输入即筛：关键词 / 文章 id 防抖，状态下拉选完就查，不再需要「查询」按钮
+    const keywordInput = form.querySelector('input[name="keyword"]');
+    const statusSelect = form.querySelector('select[name="status"]');
+    const articleInput = form.querySelector('input[name="articleId"]');
+    const loadSoon = QX.debounce(load, 280);
+    if (keywordInput) {
+        keywordInput.addEventListener("input", loadSoon);
+    }
+    if (articleInput) {
+        articleInput.addEventListener("input", loadSoon);
+    }
+    if (statusSelect) {
+        statusSelect.addEventListener("change", load);
+    }
+
     async function updateStatus(button, status) {
         const rowNode = button.closest(".s-admin-row");
         const id = rowNode.dataset.commentId;

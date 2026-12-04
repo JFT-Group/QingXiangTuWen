@@ -26,15 +26,14 @@
             <span class="muted">${comments.total} 条</span>
         </div>
 
-        <form class="s-filter" id="comment-filter">
-            <input type="search" name="keyword" placeholder="搜索评论、用户、文章" autocomplete="off">
+        <form class="s-filter" id="comment-filter" autocomplete="off">
+            <input type="search" name="keyword" placeholder="评论、用户或文章，边打边筛">
             <select name="status">
                 <option value="">全部状态</option>
                 <option value="VISIBLE">可见</option>
                 <option value="HIDDEN">已隐藏</option>
             </select>
-            <input type="number" name="articleId" placeholder="文章 id" min="1">
-            <button class="qx-btn qx-btn-fill" type="submit">查询</button>
+            <input type="number" name="articleId" placeholder="文章 id，边输边筛" min="1">
         </form>
 
         <div class="s-admin-list" id="admin-comment-list">

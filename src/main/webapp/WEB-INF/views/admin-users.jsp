@@ -31,15 +31,15 @@
                 </button>
             </div>
 
-            <form class="admin-filter" method="get" action="${ctx}/admin/users">
-                <label class="qx-field">
+            <form class="admin-filter" method="get" action="${ctx}/admin/users" id="user-filter" autocomplete="off">
+                <label class="qx-field qx-field-search">
                     <span>关键词</span>
-                    <input type="search" name="keyword" value="${fn:escapeXml(keyword)}"
-                           placeholder="用户名或昵称">
+                    <input type="search" name="keyword" id="user-keyword" value="${fn:escapeXml(keyword)}"
+                           placeholder="输入用户名或昵称，边打边筛">
                 </label>
                 <label class="qx-field">
                     <span>初始角色</span>
-                    <select name="roleCode">
+                    <select name="roleCode" id="user-role-filter">
                         <option value="">全部</option>
                         <option value="READER" ${roleCode == 'READER' ? 'selected' : ''}>阅读者</option>
                         <option value="CREATOR" ${roleCode == 'CREATOR' ? 'selected' : ''}>创作者</option>
@@ -48,13 +48,12 @@
                 </label>
                 <label class="qx-field">
                     <span>状态</span>
-                    <select name="status">
+                    <select name="status" id="user-status-filter">
                         <option value="">全部</option>
                         <option value="ACTIVE" ${status == 'ACTIVE' ? 'selected' : ''}>正常</option>
                         <option value="DISABLED" ${status == 'DISABLED' ? 'selected' : ''}>已停用</option>
                     </select>
                 </label>
-                <button class="qx-btn qx-btn-fill" type="submit">筛选</button>
             </form>
 
             <p class="admin-hint">
@@ -135,23 +134,23 @@
                 </table>
 
                 <c:if test="${empty users}">
-                    <div class="qx-empty">
+                    <div class="qx-empty" id="user-empty">
+                        <h2>没有匹配的账号</h2>
+                        <p>换个关键词，或在上方新增一个账号。</p>
+                    </div>
+                </c:if>
+                <c:if test="${not empty users}">
+                    <div class="qx-empty" id="user-empty" hidden>
                         <h2>没有匹配的账号</h2>
                         <p>换个关键词，或在上方新增一个账号。</p>
                     </div>
                 </c:if>
             </div>
 
-            <div class="admin-pager">
-                <span>共 ${total} 个账号</span>
-                <c:if test="${page > 1}">
-                    <a class="qx-btn qx-btn-fill"
-                       href="${ctx}/admin/users?page=${page - 1}&keyword=${fn:escapeXml(keyword)}&roleCode=${fn:escapeXml(roleCode)}&status=${fn:escapeXml(status)}">上一页</a>
-                </c:if>
-                <c:if test="${page < pages}">
-                    <a class="qx-btn qx-btn-fill"
-                       href="${ctx}/admin/users?page=${page + 1}&keyword=${fn:escapeXml(keyword)}&roleCode=${fn:escapeXml(roleCode)}&status=${fn:escapeXml(status)}">下一页</a>
-                </c:if>
+            <div class="admin-pager" id="user-pager">
+                <span>共 <b id="user-total">${total}</b> 个账号</span>
+                <a class="qx-btn qx-btn-fill" id="user-prev" href="#" hidden>上一页</a>
+                <a class="qx-btn qx-btn-fill" id="user-next" href="#" hidden>下一页</a>
             </div>
         </div>
     </main>
