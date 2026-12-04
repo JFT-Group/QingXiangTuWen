@@ -61,15 +61,15 @@
             </p>
 
             <div class="cat-table-wrap">
-                <table class="cat-table admin-table">
+                <table class="cat-table admin-table users-table">
                     <thead>
                     <tr>
-                        <th style="width:92px">账号</th>
-                        <th style="width:92px">昵称</th>
-                        <th style="width:84px">初始角色</th>
-                        <th>权限</th>
-                        <th style="width:76px">状态</th>
-                        <th style="width:142px">注册时间</th>
+                        <th style="width:88px">账号</th>
+                        <th class="col-nick" style="width:92px">昵称</th>
+                        <th class="col-role" style="width:80px">初始角色</th>
+                        <th style="width:calc(100% - 666px)">权限</th>
+                        <th style="width:68px">状态</th>
+                        <th class="cell-time" style="width:calc(13em + 20px)">注册时间</th>
                         <th style="width:154px;text-align:right">操作</th>
                     </tr>
                     </thead>

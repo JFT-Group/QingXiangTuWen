@@ -154,10 +154,12 @@
         username.appendChild(strong);
 
         const nickname = document.createElement("td");
+        nickname.className = "col-nick";
         nickname.title = row.nickname || "";
         nickname.textContent = row.nickname || "";
 
         const role = document.createElement("td");
+        role.className = "col-role";
         role.textContent = row.roleName || row.roleCode || "";
 
         const perms = document.createElement("td");
@@ -190,7 +192,7 @@
         }
 
         const created = document.createElement("td");
-        created.className = "cat-count";
+        created.className = "cat-count cell-time";
         created.textContent = row.createTimeText || "";
 
         const actions = document.createElement("td");

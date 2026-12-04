@@ -2595,12 +2595,19 @@ dialog.qx-dialog::backdrop {
 .admin-table {
     table-layout: fixed;
     width: 100%;
-    /* 定长列（时间等）必须完整显示：整表不压缩，窄屏滚动外层而不是挤压列 */
-    min-width: 940px;
 }
 
-.admin-table.log-table {
-    min-width: 972px;
+/* 定长列（时间）用 ch 定宽，跟着字号走，任何字体都不会被切 */
+.admin-table .cell-time {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 窄屏：表格保持 760px，外层横向滚动（手机上不硬挤列） */
+@media (max-width: 900px) {
+    .admin-table.users-table,
+    .admin-table.log-table {
+        min-width: 760px;
+    }
 }
 
 .admin-table th,
@@ -2697,7 +2704,7 @@ dialog.qx-dialog::backdrop {
 
 .perm-tag {
     display: inline-block;
-    padding: 1px 4px;
+    padding: 1px 3px;
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.04);
     font-size: 11px;

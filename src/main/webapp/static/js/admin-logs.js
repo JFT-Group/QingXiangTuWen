@@ -92,8 +92,8 @@
     function renderRow(row) {
         const tr = document.createElement("tr");
 
-        tr.appendChild(cell(row.createTimeText || "", "cat-count"));
-        tr.appendChild(cell(row.operatorName || row.operatorId || ""));
+        tr.appendChild(cell(row.createTimeText || "", "cat-count cell-time"));
+        tr.appendChild(cell(row.operatorName || row.operatorId || "", "col-operator"));
 
         const actionTd = document.createElement("td");
         actionTd.title = row.action || "";
@@ -131,7 +131,7 @@
         }
         tr.appendChild(detailTd);
 
-        tr.appendChild(cell(row.ip || "", "cat-count"));
+        tr.appendChild(cell(row.ip || "", "cat-count col-ip"));
         return tr;
     }
 

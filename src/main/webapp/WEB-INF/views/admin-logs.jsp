@@ -85,13 +85,13 @@
                 <table class="cat-table admin-table log-table">
                     <thead>
                     <tr>
-                        <th style="width:170px">时间</th>
-                        <th style="width:100px">操作人</th>
-                        <th style="width:96px">动作</th>
-                        <th style="width:96px">对象</th>
-                        <th style="width:70px">结果</th>
-                        <th>理由 / 详情</th>
-                        <th style="width:110px">IP</th>
+                        <th class="cell-time" style="width:calc(13em + 20px)">时间</th>
+                        <th class="col-operator" style="width:96px">操作人</th>
+                        <th style="width:92px">动作</th>
+                        <th style="width:104px">对象</th>
+                        <th style="width:64px">结果</th>
+                        <th style="width:calc(100% - 644px)">理由 / 详情</th>
+                        <th class="col-ip" style="width:104px">IP</th>
                     </tr>
                     </thead>
                     <tbody id="log-body">
