@@ -35,7 +35,7 @@
                 <label class="qx-field qx-field-search">
                     <span>关键词</span>
                     <input type="search" name="keyword" id="user-keyword" value="${fn:escapeXml(keyword)}"
-                           placeholder="输入用户名或昵称，边打边筛">
+                           placeholder="用户名或昵称">
                 </label>
                 <label class="qx-field">
                     <span>初始角色</span>
@@ -64,8 +64,8 @@
                 <table class="cat-table admin-table">
                     <thead>
                     <tr>
-                        <th style="width:96px">账号</th>
-                        <th style="width:96px">昵称</th>
+                        <th style="width:92px">账号</th>
+                        <th style="width:92px">昵称</th>
                         <th style="width:84px">初始角色</th>
                         <th>权限</th>
                         <th style="width:76px">状态</th>

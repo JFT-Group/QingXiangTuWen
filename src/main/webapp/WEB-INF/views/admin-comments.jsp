@@ -27,13 +27,13 @@
         </div>
 
         <form class="s-filter" id="comment-filter" autocomplete="off">
-            <input type="search" name="keyword" placeholder="评论、用户或文章，边打边筛">
+            <input type="search" name="keyword" placeholder="评论、用户或文章">
             <select name="status">
                 <option value="">全部状态</option>
                 <option value="VISIBLE">可见</option>
                 <option value="HIDDEN">已隐藏</option>
             </select>
-            <input type="number" name="articleId" placeholder="文章 id，边输边筛" min="1">
+            <input type="number" name="articleId" placeholder="文章 id" min="1">
         </form>
 
         <div class="s-admin-list" id="admin-comment-list">

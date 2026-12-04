@@ -77,12 +77,12 @@
                 <label class="qx-field">
                     <span>操作人 ID</span>
                     <input type="number" name="operatorId" id="log-operator" min="1"
-                           value="${operatorId == null ? '' : operatorId}" placeholder="可选，边输边筛">
+                           value="${operatorId == null ? '' : operatorId}" placeholder="可选">
                 </label>
             </form>
 
             <div class="cat-table-wrap">
-                <table class="cat-table admin-table">
+                <table class="cat-table admin-table log-table">
                     <thead>
                     <tr>
                         <th style="width:170px">时间</th>

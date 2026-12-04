@@ -2595,6 +2595,12 @@ dialog.qx-dialog::backdrop {
 .admin-table {
     table-layout: fixed;
     width: 100%;
+    /* 定长列（时间等）必须完整显示：整表不压缩，窄屏滚动外层而不是挤压列 */
+    min-width: 940px;
+}
+
+.admin-table.log-table {
+    min-width: 972px;
 }
 
 .admin-table th,
