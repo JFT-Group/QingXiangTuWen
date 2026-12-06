@@ -6,7 +6,6 @@ import com.qingxiang.util.CurrentUser;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.reflect.MethodSignature;
 
 /**
  * Controller 权限切面：拦截器管“有没有登录”，本切面管“有没有权限码”。
@@ -17,16 +16,18 @@ import org.aspectj.lang.reflect.MethodSignature;
 @Aspect
 public class PermissionAspect {
 
-    @Around("@annotation(com.qingxiang.aspect.permission.RequirePermission)")
-    public Object check(ProceedingJoinPoint joinPoint) throws Throwable {
-        LoginUser user = CurrentUser.get();
+    /**
+     * 切点用 {@code @annotation(permission)}：命中的注解实例按参数名直接绑进来，
+     * 不必再 {@code joinPoint.getSignature()} 反射取一遍。
+     */
+    @Around("@annotation(permission)")
+    public Object check(ProceedingJoinPoint joinPoint, RequirePermission permission) throws Throwable {
+        LoginUser user = CurrentUser.get(); // 获取当前用户
         if (user == null) {
             throw new BusinessException(401, "未登录");
         }
 
-        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-        RequirePermission permission = signature.getMethod().getAnnotation(RequirePermission.class);
-        if (permission == null || !user.hasPermission(permission.value())) {
+        if (!user.hasPermission(permission.value())) {
             throw new BusinessException(403, "无权限执行该操作");
         }
         return joinPoint.proceed();
