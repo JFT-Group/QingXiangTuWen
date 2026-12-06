@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  轻享图文日志：控制台 + ${catalina.base}/logs/qingxiang.log
+  - 容器里跑（cargo / Tomcat）时 catalina.base 有值，日志落到容器的 logs 目录；
+  - 跑单元测试或本地 main 时没有 catalina.base，回落到 <工程目录>/target/logs，不再出现
+    log4j 那种「找不到 /logs 目录」的告警。
+-->
+<configuration scan="false">
+
+    <property name="LOG_DIR" value="${catalina.base:-${user.dir}/target}/logs"/>
+    <property name="CONSOLE_PATTERN" value="%d{HH:mm:ss.SSS} %-5level [%logger{0}] %msg%n"/>
+    <property name="FILE_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger] %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.out</target>
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 单文件 5MB 滚动，保留 5 个历史，与原来 log4j 的 MaxFileSize/MaxBackupIndex 对齐 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/qingxiang.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/qingxiang.%i.log</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>5</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>5MB</maxFileSize>
+        </triggeringPolicy>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.mybatis" level="WARN"/>
+    <logger name="com.zaxxer.hikari" level="INFO"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>
